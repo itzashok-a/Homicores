@@ -1,0 +1,602 @@
+import type { CategoryInfo, CollectionInfo, Product } from '../types/store';
+
+export const BRAND = {
+  name: 'HOMICORES',
+  legalName: 'HOMICORES Kitchenware',
+  tagline: "India's Leading Honey Comb Stainless Steel Cookware Brand",
+  email: 'info@homicores.com',
+  supportPhone: '+91 77270 69854',
+  hours: 'MON - SAT 09:00 Hrs to 19:00 Hrs',
+  address: 'Shop No. 26/27, Survey No. 824, Parshwanath 9, Near Bidco Corner, Palghar West, Maharashtra - 401404',
+  freeShippingThreshold: 1499,
+};
+
+export const COUPONS: Record<
+  string,
+  { code: string; type: 'percent' | 'flat'; value: number; minOrder: number; label: string }
+> = {
+  HOMECORE15: {
+    code: 'HOMECORE15',
+    type: 'percent',
+    value: 15,
+    minOrder: 2999,
+    label: '15% OFF on orders ₹2,999+',
+  },
+  FIRST10: {
+    code: 'FIRST10',
+    type: 'percent',
+    value: 10,
+    minOrder: 999,
+    label: '10% Welcome Discount',
+  },
+  SAVE500: {
+    code: 'SAVE500',
+    type: 'flat',
+    value: 500,
+    minOrder: 4999,
+    label: 'Flat ₹500 OFF on Combos ₹4,999+',
+  },
+};
+
+export const CATEGORIES: CategoryInfo[] = [
+  {
+    slug: 'roti-tawa',
+    name: 'Tawa',
+    tagline: 'Triply Honey Comb Tawa 3.8 mm',
+    image: '/images/prod-roti-tawa.webp',
+    itemCountLabel: '3 Sizes',
+  },
+  {
+    slug: 'tasra-tadka',
+    name: 'Tasra & Tadka',
+    tagline: 'Triply Tasra & 11 cm Tadka Pan',
+    image: '/images/prod-tadka-tasra.webp',
+    itemCountLabel: '4 Essentials',
+  },
+  {
+    slug: 'fry-pan',
+    name: 'Fry Pan',
+    tagline: 'Triply Honey Comb & Pasta Pans',
+    image: '/images/prod-honeycomb-frypan.webp',
+    itemCountLabel: '5 Sizes',
+  },
+  {
+    slug: 'kadai',
+    name: 'Kadai',
+    tagline: 'Honey Comb & Triply Kadais with Lid',
+    image: '/images/prod-honeycomb-kadai.webp',
+    itemCountLabel: '4 Sizes',
+  },
+  {
+    slug: 'sauce-pan',
+    name: 'Tea Pan / Sauce Pan',
+    tagline: 'Mirror Finish SS 304 Tea & Sauce Pans',
+    image: '/images/prod-sauce-pan.webp',
+    itemCountLabel: '3 Capacities',
+  },
+  {
+    slug: 'casserole',
+    name: 'Biryani Pot / Casserole',
+    tagline: 'Triply Stainless Steel Casserole',
+    image: '/images/prod-biryani-casserole.webp',
+    itemCountLabel: '5-Yr Warranty',
+  },
+  {
+    slug: 'pressure-cooker',
+    name: 'Super Cuker™ Cooker',
+    tagline: 'Outer-Lid Triply Pressure Cookers',
+    image: '/images/prod-pressure-cooker.webp',
+    itemCountLabel: '10-Yr Warranty',
+  },
+  {
+    slug: 'combos',
+    name: 'Super Saver Combo',
+    tagline: 'Save up to 60% on Kitchen Sets',
+    image: '/images/prod-combo-set.webp',
+    itemCountLabel: '3-Pc to 5-Pc Sets',
+  },
+];
+
+export const COLLECTIONS: CollectionInfo[] = [
+  {
+    slug: 'honeycomb',
+    title: 'Honey Comb Masterpiece',
+    subtitle: 'Laser-Etched Hybrid Zero-Oil Tech',
+    description:
+      'Brings together the performance of stainless steel, durability, and the convenience of nonstick without toxic coatings.',
+    badge: 'Save Up To 43%',
+    image: '/images/prod-honeycomb-kadai.webp',
+    filterCollection: 'honeycomb',
+  },
+  {
+    slug: 'triply',
+    title: 'Exclusive Triply Steel Range',
+    subtitle: '3-Layer Edge-to-Edge Construction',
+    description:
+      '18/8 food-grade inner steel, encapsulated aluminum core for even heat, and AISI 430 magnetic induction exterior.',
+    badge: 'Save Up To 50%',
+    image: '/images/prod-sauce-pan.webp',
+    filterCollection: 'triply',
+  },
+  {
+    slug: 'super-cuker',
+    title: 'Super Cuker™ Pressure Series',
+    subtitle: 'Triply Stainless Steel Cookers',
+    description:
+      'Full-body triply stainless steel pressure cookers engineered for induction & gas with 10-year warranty.',
+    badge: 'Save 38%',
+    image: '/images/prod-pressure-cooker.webp',
+    filterCollection: 'super-cuker',
+  },
+  {
+    slug: 'super-combos',
+    title: 'Super Saver Combo Sets',
+    subtitle: 'Must Have Combo For Every Home',
+    description:
+      'Complete 3-piece, 4-piece & 5-piece Honey Comb and Triply sets—save up to 60% over MRP.',
+    badge: 'Save Up To 60%',
+    image: '/images/prod-combo-set.webp',
+    filterCollection: 'super-combos',
+  },
+];
+
+export const PRODUCTS: Product[] = [
+  {
+    id: 'hc-super-cuker',
+    slug: 'super-cuker-triply-stainless-steel-cooker',
+    name: 'Super Cuker™ Triply Stainless Steel Cooker',
+    shortName: 'Super Cuker™ Triply Cooker',
+    subtitle: 'Full-body Triply Stainless Steel · Induction & Gas Compatible · 10-Year Warranty',
+    category: 'pressure-cooker',
+    categoryLabel: 'Pressure Cooker',
+    collection: 'super-cuker',
+    material: 'Triply Stainless Steel',
+    badge: 'Save 38%',
+    isBestseller: true,
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 10,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-pressure-cooker.webp', '/images/hero-cookware.webp'],
+    description:
+      'Engineered with 3-layer full-body triply stainless steel so food never burns at the edges. Faster whistling, zero aluminum contact with food, and induction-ready base.',
+    highlights: [
+      'Food-grade 18/8 SS 304 inner layer with zero chemical contact',
+      'Encapsulated aluminum core eliminates bottom scorching',
+      'AISI 430 magnetic induction outer base',
+      '10-Year Homicores Manufacturer Warranty',
+    ],
+    variants: [
+      { id: 'sc-3l', label: '3 Litre', capacityOrSize: '3.0 L (2–3 Persons)', price: 3499, mrp: 5499, sku: 'HC-SC-3L', weight: '2.10 kg' },
+      { id: 'sc-5l', label: '5 Litre', capacityOrSize: '5.0 L (4–6 Persons)', price: 4999, mrp: 7999, sku: 'HC-SC-5L', weight: '2.75 kg' },
+    ],
+    specs: [
+      { label: 'Construction', value: '3.0 mm Full-Body Triply SS 304' },
+      { label: 'Cooktops', value: 'Induction, Gas, Ceramic' },
+      { label: 'Warranty', value: '10 Years' },
+    ],
+    careTips: [
+      'Clean vent pipe and gasket regularly after each use.',
+      'Cook on medium flame for best fuel efficiency.',
+    ],
+    reviews: [],
+  },
+  {
+    id: 'hc-honeycomb-kadai',
+    slug: 'triply-honey-comb-kadai-free-lid-induction-compatible',
+    name: 'Triply Honey Comb Kadai | Free Lid | Induction Compatible',
+    shortName: 'Triply Honey Comb Kadai',
+    subtitle: 'Zero-Oil Laser-Etched Honeycomb · Free Glass Lid · 5-Year Warranty',
+    category: 'kadai',
+    categoryLabel: 'Kadai',
+    collection: 'honeycomb',
+    material: 'Honeycomb Triply',
+    badge: 'Save 43%',
+    isBestseller: true,
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic', 'Halogen'],
+    images: ['/images/prod-honeycomb-kadai.webp', '/images/hero-zero-oil.webp'],
+    description:
+      'Our flagship Triply Honey Comb Kadai combines stainless steel durability with effortless non-stick release. Comes with a complimentary toughened glass lid.',
+    highlights: [
+      'Laser-etched hexagonal steel grid protects non-stick valleys',
+      'Metal-spatula safe, PFOA-free & dishwasher safe',
+      'Includes free toughened glass lid with steam vent',
+      'Works on gas, induction, ceramic & halogen cooktops',
+    ],
+    variants: [
+      { id: 'hk-22', label: '22 cm (2.2 L)', capacityOrSize: '22 cm', price: 2699, mrp: 4750, sku: 'HC-HK-22', weight: '1.65 kg' },
+      { id: 'hk-24', label: '24 cm (3.0 L)', capacityOrSize: '24 cm', price: 2999, mrp: 5250, sku: 'HC-HK-24', weight: '1.95 kg' },
+      { id: 'hk-26', label: '26 cm (3.8 L)', capacityOrSize: '26 cm', price: 3399, mrp: 5899, sku: 'HC-HK-26', weight: '2.25 kg' },
+    ],
+    specs: [
+      { label: 'Inner Layer', value: 'Food-Grade 18/8 Stainless Steel + Honeycomb' },
+      { label: 'Middle Layer', value: 'Encapsulated Aluminum Core' },
+      { label: 'Outer Layer', value: 'AISI 430 Magnetic Induction Steel' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Pre-heat for 45 seconds on medium-low flame before adding ingredients.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-honeycomb-frypan',
+    slug: 'triply-honey-comb-fry-pan',
+    name: 'Triply Honey Comb Fry Pan',
+    shortName: 'Triply Honey Comb Fry Pan',
+    subtitle: '20cm – 26cm · Without Lid / Glass Lid / SS Lid Options',
+    category: 'fry-pan',
+    categoryLabel: 'Fry Pan',
+    collection: 'honeycomb',
+    material: 'Honeycomb Triply',
+    badge: 'Save 43%',
+    isBestseller: true,
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-honeycomb-frypan.webp', '/images/hero-zero-oil.webp'],
+    description:
+      'Homicores signature Triply Honey Comb Fry Pan delivers Michelin-chef stainless steel searing with the quick cleanup of nonstick. Ideal for omelettes, chillas, cutlets, and sautés.',
+    highlights: [
+      'Zero-oil healthy cooking with steam-lift honeycomb valleys',
+      'Stay-cool cast stainless steel riveted handle',
+      'Available in 20cm, 22cm, 24cm, 26cm and Value Combo',
+      'Optional Toughened Glass Lid or Stainless Steel Lid',
+    ],
+    variants: [
+      { id: 'fp-20-nl', label: '20cm | 1.2 L | Without Lid', capacityOrSize: '20cm', price: 2299, mrp: 4000, sku: 'HC-FP-20', weight: '1.05 kg' },
+      { id: 'fp-22-nl', label: '22cm | 1.4 L | Without Lid', capacityOrSize: '22cm', price: 2499, mrp: 4300, sku: 'HC-FP-22', weight: '1.20 kg' },
+      { id: 'fp-24-gl', label: '24cm | 1.7 L | Toughened Glass Lid', capacityOrSize: '24cm + Lid', price: 2899, mrp: 4999, sku: 'HC-FP-24G', weight: '1.65 kg' },
+      { id: 'fp-26-sl', label: '26cm | 2.2 L | Stainless Steel Lid', capacityOrSize: '26cm + Lid', price: 3199, mrp: 5499, sku: 'HC-FP-26S', weight: '1.90 kg' },
+    ],
+    specs: [
+      { label: 'Thickness', value: '2.8 mm Triply Clad' },
+      { label: 'Surface', value: 'Laser-Etched Hexagonal Honeycomb' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Always use medium-low flame; preheat pan before adding batter or paneer.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-roti-tawa',
+    slug: 'triply-honeycomb-tawa-3-8-mm',
+    name: 'Triply HoneyComb Tawa 3.8 mm | Gas & Induction Ready',
+    shortName: 'Triply HoneyComb Tawa 3.8 mm',
+    subtitle: 'Heavy 3.8 mm thickness · Crispy dosa & puffed roti · 5-Year Warranty',
+    category: 'roti-tawa',
+    categoryLabel: 'Tawa',
+    collection: 'honeycomb',
+    material: 'Honeycomb Triply',
+    badge: 'Save 44%',
+    isBestseller: true,
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-roti-tawa.webp', '/images/hero-zero-oil.webp'],
+    description:
+      'Extra-thick 3.8 mm Triply HoneyComb Tawa built to never warp. Spreads heat uniformly edge-to-edge for crisp dosas, parathas, and rotis.',
+    highlights: [
+      '3.8 mm heavy-gauge triply base prevents hot spots',
+      'Zero flaking chemical coatings—safe for high-heat parathas',
+      'Riveted cool-grip handle balanced for everyday use',
+    ],
+    variants: [
+      { id: 'tw-25', label: '25 cm Roti Tawa', capacityOrSize: '25 cm', price: 1899, mrp: 3399, sku: 'HC-TW-25', weight: '1.30 kg' },
+      { id: 'tw-28', label: '28 cm Dosa Tawa', capacityOrSize: '28 cm', price: 2299, mrp: 4099, sku: 'HC-TW-28', weight: '1.60 kg' },
+    ],
+    specs: [
+      { label: 'Thickness', value: '3.8 mm Heavy Triply' },
+      { label: 'Cooktop', value: 'Gas & Induction' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Keep flame medium after pre-heating for soft, evenly cooked phulkas.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-triply-kadai',
+    slug: 'triply-stainless-steel-kadai-induction-gas',
+    name: 'Triply Stainless Steel Kadai | Induction & Gas | 5-Year Warranty',
+    shortName: 'Triply Stainless Steel Kadai',
+    subtitle: 'Pure mirror-finish 304 Steel · Heavy aluminum core · Silver finish',
+    category: 'kadai',
+    categoryLabel: 'Kadai',
+    collection: 'triply',
+    material: 'Triply Stainless Steel',
+    badge: 'Save 50%',
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-honeycomb-kadai.webp', '/images/prod-sauce-pan.webp'],
+    description:
+      'Classic pure Triply Stainless Steel Kadai for everyday curries, deep frying, and rich gravies. Food-grade 18/8 interior with gleaming silver exterior.',
+    highlights: [
+      '50% faster heat conduction via encapsulated aluminum core',
+      'Flared drip-free pouring rim and riveted side handles',
+      'Dishwasher safe and 5-Year Homicores Warranty',
+    ],
+    variants: [
+      { id: 'tk-22', label: '22 cm (2.2 L)', capacityOrSize: '22 cm', price: 1599, mrp: 3190, sku: 'HC-TK-22', weight: '1.45 kg' },
+      { id: 'tk-24', label: '24 cm (3.0 L)', capacityOrSize: '24 cm', price: 1899, mrp: 3790, sku: 'HC-TK-24', weight: '1.75 kg' },
+    ],
+    specs: [
+      { label: 'Material', value: '3-Layer Triply SS 304' },
+      { label: 'Finish', value: 'Mirror Exterior / Satin Interior' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Soak warm water with mild dish soap for effortless cleaning.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-triply-frypan',
+    slug: 'triply-frypan-pasta-pan-induction-gas-5-year-warranty',
+    name: 'Triply FryPan | Pasta Pan Induction and Gas Compatible | 5 Year Warranty',
+    shortName: 'Triply FryPan / Pasta Pan',
+    subtitle: 'Deep flared walls · Ideal for pasta tossing & searing',
+    category: 'fry-pan',
+    categoryLabel: 'Fry Pan',
+    collection: 'triply',
+    material: 'Triply Stainless Steel',
+    badge: 'Save 44%',
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-honeycomb-frypan.webp', '/images/prod-sauce-pan.webp'],
+    description:
+      'Pure triply stainless steel skillet built for caramelizing, pasta tossing, and high-heat searing without chemical coatings.',
+    highlights: [
+      'Pure 18/8 SS 304 interior',
+      'Even edge-to-edge heating on gas and induction',
+      '5-Year Manufacturer Warranty',
+    ],
+    variants: [
+      { id: 'tfp-22', label: '22 cm', capacityOrSize: '22 cm', price: 1499, mrp: 2690, sku: 'HC-TFP-22', weight: '1.10 kg' },
+      { id: 'tfp-24', label: '24 cm', capacityOrSize: '24 cm', price: 1799, mrp: 3190, sku: 'HC-TFP-24', weight: '1.30 kg' },
+    ],
+    specs: [
+      { label: 'Material', value: '2.6 mm Triply Stainless Steel' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Perform the water-drop Leidenfrost test before oil-free searing.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-triply-tasra',
+    slug: 'triply-tasra-induction-friendly-10-year-warranty',
+    name: 'Triply Tasra | Induction Friendly | 10 Year Warranty',
+    shortName: 'Triply Tasra & Tadka Pan',
+    subtitle: 'Deep everyday vessel + optional 11 cm Triply Tadka Pan',
+    category: 'tasra-tadka',
+    categoryLabel: 'Tasra & Tadka',
+    collection: 'triply',
+    material: 'Triply Stainless Steel',
+    badge: 'Save 16%',
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 10,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-tadka-tasra.webp', '/images/prod-sauce-pan.webp'],
+    description:
+      'Everyday Indian deep Tasra built for dal, khichdi, milk, and sabzi, paired with our induction-ready 11 cm Triply Tadka Pan.',
+    highlights: [
+      '10-Year Warranty on Triply Tasra construction',
+      'Works on smallest induction coil sizes',
+      'Rust-proof SS 304 interior',
+    ],
+    variants: [
+      { id: 'ts-22', label: 'Tasra 22 cm (2.5 L)', capacityOrSize: '2.5 L', price: 1599, mrp: 1899, sku: 'HC-TS-22', weight: '1.35 kg' },
+      { id: 'ts-duo', label: 'Tasra + 11cm Tadka Pan', capacityOrSize: '2.5 L + 450 mL', price: 2299, mrp: 3199, sku: 'HC-TS-DUO', weight: '1.75 kg' },
+    ],
+    specs: [
+      { label: 'Material', value: '2.6 mm Triply SS 304' },
+      { label: 'Warranty', value: '10 Years' },
+    ],
+    careTips: ['Keep gas flame beneath base diameter for shiny mirror walls.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-tea-sauce-pan',
+    slug: 'triply-stainless-steel-tea-pan-sauce-pan',
+    name: 'Triply Stainless Steel Tea Pan / Sauce Pan with Glass Lid',
+    shortName: 'Triply Tea / Sauce Pan',
+    subtitle: 'Scorch-free milk & chai · Laser capacity marks · Pouring rim',
+    category: 'sauce-pan',
+    categoryLabel: 'Tea Pan / Sauce Pan',
+    collection: 'triply',
+    material: 'Triply Stainless Steel',
+    badge: 'Save 40%',
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-sauce-pan.webp', '/images/hero-cookware.webp'],
+    description:
+      'Boils milk, masala chai, and soups evenly without burnt bottom residue. Includes toughened glass lid and drip-free rim.',
+    highlights: [
+      'Even heat stops milk scorching',
+      'Internal mL/L measurement markings',
+      'Tempered glass lid included',
+    ],
+    variants: [
+      { id: 'tp-14', label: '14 cm (1.2 L)', capacityOrSize: '1.2 L', price: 1399, mrp: 2299, sku: 'HC-TP-14', weight: '0.92 kg' },
+      { id: 'tp-16', label: '16 cm (1.8 L)', capacityOrSize: '1.8 L', price: 1649, mrp: 2699, sku: 'HC-TP-16', weight: '1.15 kg' },
+    ],
+    specs: [
+      { label: 'Material', value: '2.5 mm Triply SS 304' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Rinse with warm water right after making chai.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-combo-3pc',
+    slug: 'honey-comb-triply-kadai-fry-pan-cookware-set-3-pcs',
+    name: 'Honey Comb Triply Kadai + Fry Pan Cookware Set with Lid (3 Pcs Set)',
+    shortName: 'Honey Comb 3-Pc Combo Set',
+    subtitle: 'Kadai 24cm + Fry Pan 24cm + Toughened Glass Lid · Save 50%',
+    category: 'combos',
+    categoryLabel: 'Super Saver Combo',
+    collection: 'super-combos',
+    material: 'Combo Set',
+    badge: 'Save 50%',
+    isBestseller: true,
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-combo-set.webp', '/images/prod-honeycomb-kadai.webp'],
+    description:
+      'Must-have daily combo for every Indian home: pairs our bestselling Honey Comb Kadai, Honey Comb Fry Pan, and shared toughened glass lid at half MRP.',
+    highlights: [
+      'Save 50% vs. individual piece MRPs',
+      'Zero-oil laser-etched honeycomb technology',
+      'Induction, gas & dishwasher safe',
+    ],
+    variants: [
+      { id: 'c3-std', label: '3-Piece Set (24cm)', capacityOrSize: 'Kadai + Fry Pan + Lid', price: 4499, mrp: 8998, sku: 'HC-C3-24', weight: '3.90 kg' },
+    ],
+    specs: [
+      { label: 'Contents', value: '24cm Kadai + 24cm Fry Pan + Glass Lid' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Season lightly once a month with 1 drop of oil.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-combo-triply-free-tea',
+    slug: 'triply-kadai-fry-pan-cookware-set-free-tea-pan',
+    name: 'Triply Kadai + Fry Pan Cookware Set | Induction Compatible | Free Tea Pan',
+    shortName: 'Triply Kadai + Fry Pan + Free Tea Pan',
+    subtitle: '3-Piece Pure Triply Set + Free Tea Pan · 5 Year Warranty',
+    category: 'combos',
+    categoryLabel: 'Super Saver Combo',
+    collection: 'super-combos',
+    material: 'Combo Set',
+    badge: 'Save 49%',
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/hero-cookware.webp', '/images/prod-sauce-pan.webp'],
+    description:
+      'Complete pure Triply Stainless Steel starter combo featuring Kadai, Fry Pan, and a complimentary Tea Pan.',
+    highlights: [
+      'Includes Free Triply Tea Pan',
+      '100% SS 304 food-contact steel',
+      'Save 49% bundle pricing',
+    ],
+    variants: [
+      { id: 'ct-free', label: 'Kadai + Fry Pan + Free Tea Pan', capacityOrSize: '3 Vessels', price: 2999, mrp: 5880, sku: 'HC-CT-3', weight: '3.40 kg' },
+    ],
+    specs: [
+      { label: 'Contents', value: 'Triply Kadai + Fry Pan + Free Tea Pan' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Store dry after washing for long-lasting mirror finish.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-combo-5pc',
+    slug: 'honey-comb-triply-kadai-fry-pan-tasra-set-5-pcs',
+    name: 'Honey Comb Triply Kadai + Fry Pan + Tasra Set with Lid (5 Pcs Set)',
+    shortName: 'Honey Comb 5-Pcs Master Set',
+    subtitle: 'Complete 5-Piece Family Kitchen Set · Save 51%',
+    category: 'combos',
+    categoryLabel: 'Super Saver Combo',
+    collection: 'super-combos',
+    material: 'Combo Set',
+    badge: 'Save 51%',
+    isBestseller: true,
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic'],
+    images: ['/images/prod-combo-set.webp', '/images/hero-cookware.webp'],
+    description:
+      'Upgrade your entire kitchen in one go with our 5-Piece Honey Comb Triply Master Set—ideal for weddings, new homes, and festive gifting.',
+    highlights: [
+      'Save 51% (₹6,751 savings off MRP)',
+      'Kadai + Fry Pan + Tasra + 2 Glass Lids',
+      'Gift-ready box packaging',
+    ],
+    variants: [
+      { id: 'c5-std', label: '5-Piece Master Set', capacityOrSize: 'Kadai + Fry Pan + Tasra + 2 Lids', price: 6499, mrp: 13250, sku: 'HC-C5-SET', weight: '6.40 kg' },
+    ],
+    specs: [
+      { label: 'Contents', value: 'Kadai, Fry Pan, Tasra & 2 Lids' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Use cloth liners between stacked vessels.'],
+    reviews: [],
+  },
+  {
+    id: 'hc-biryani-casserole',
+    slug: 'triply-stainless-steel-biryani-cooking-pot-casserole',
+    name: 'Triply Stainless Steel Biryani Cooking Pot / Casserole | 5-Year Warranty',
+    shortName: 'Triply Biryani Pot / Casserole',
+    subtitle: 'Heavy-base dum cooking · Wide diameter · Glass lid included',
+    category: 'casserole',
+    categoryLabel: 'Biryani Pot / Casserole',
+    collection: 'triply',
+    material: 'Triply Stainless Steel',
+    badge: 'Save 57%',
+    rating: 5,
+    reviewCount: 0,
+    warrantyYears: 5,
+    cooktops: ['Gas', 'Induction', 'Ceramic', 'Oven Safe'],
+    images: ['/images/prod-biryani-casserole.webp', '/images/hero-cookware.webp'],
+    description:
+      'Wide-bottom Triply Biryani Casserole built for aromatic dum biryani, slow curries, and table-ready serving.',
+    highlights: [
+      'Even heat stops bottom rice scorching during dum',
+      'Tempered glass lid locks steam & aroma',
+      'Stove-to-table mirror stainless finish',
+    ],
+    variants: [
+      { id: 'bc-24', label: '24 cm (4.0 L)', capacityOrSize: '4.0 L', price: 2799, mrp: 6499, sku: 'HC-BC-24', weight: '2.35 kg' },
+      { id: 'bc-26', label: '26 cm (5.2 L)', capacityOrSize: '5.2 L', price: 3299, mrp: 7499, sku: 'HC-BC-26', weight: '2.75 kg' },
+    ],
+    specs: [
+      { label: 'Construction', value: '2.8 mm Triply Stainless Steel' },
+      { label: 'Warranty', value: '5 Years' },
+    ],
+    careTips: ['Use lowest flame during final 15 minutes of dum.'],
+    reviews: [],
+  },
+];
+
+export const TESTIMONIALS: Array<{ id: string; name: string; quote: string; rating: number }> = [];
+
+export const FAQS = [
+  {
+    q: 'What makes Homicores Honey Comb Triply different from regular non-stick cookware?',
+    a: 'Traditional non-stick pans coat aluminum with synthetic PTFE/Teflon that peels over time. Homicores bonds 3 metal layers (18/8 SS 304, Aluminum Core, AISI 430 magnetic steel) with a laser-etched hexagonal stainless grid for zero-oil release and metal-spatula durability.',
+  },
+  {
+    q: 'Are all Homicores products induction and gas compatible?',
+    a: 'Yes! Every Homicores vessel—including our compact 11 cm Tadka Pan—features an AISI 430 magnetic outer layer compatible with Induction, Gas, Ceramic, and Halogen cooktops.',
+  },
+  {
+    q: 'How fast is shipping and what is your warranty?',
+    a: 'Same-day dispatch on orders before 2 PM with 3-day air delivery to major cities. Standard Triply & Honeycomb items carry a 5-year warranty, and Super Cuker™ / Triply Tasra carry a 10-year warranty.',
+  },
+];
+
+export function formatINR(amount: number): string {
+  return (
+    '₹ ' +
+    new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount)
+  );
+}
+
+export function getDiscountPercent(price: number, mrp: number): number {
+  if (mrp <= price) return 0;
+  return Math.round(((mrp - price) / mrp) * 100);
+}
