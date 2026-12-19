@@ -1,0 +1,20 @@
+[functions.create-razorpay-order]
+verify_jwt = false
+
+[functions.verify-razorpay-payment]
+verify_jwt = false
+
+[functions.manage-razorpay-settings]
+verify_jwt = false
+
+[functions.manage-email-settings]
+verify_jwt = false
+
+[functions.send-order-email]
+verify_jwt = false
+
+[functions.manage-shiprocket-settings]
+verify_jwt = false
+
+[functions.schedule-shiprocket-pickup]
+verify_jwt = false
