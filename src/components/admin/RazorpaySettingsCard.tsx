@@ -20,7 +20,15 @@ interface RazorpayStatus {
   updatedAt: string | null;
 }
 
-export const RazorpaySettingsCard: React.FC = () => {
+interface RazorpaySettingsCardProps {
+  settingsVaultToken?: string | null;
+  onVaultLocked?: () => void;
+}
+
+export const RazorpaySettingsCard: React.FC<RazorpaySettingsCardProps> = ({
+  settingsVaultToken = null,
+  onVaultLocked,
+}) => {
   const { showToast } = useStore();
   const [status, setStatus] = useState<RazorpayStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,14 +51,20 @@ export const RazorpaySettingsCard: React.FC = () => {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        ...(settingsVaultToken ? { settingsVaultToken } : {}),
+      }),
     });
     const json = await res.json();
+    if (res.status === 403 || json?.code === 'VAULT_LOCKED') {
+      onVaultLocked?.();
+    }
     if (!res.ok) {
       throw new Error(json?.error || 'Request failed.');
     }
     return json as RazorpayStatus & { ok?: boolean };
-  }, []);
+  }, [onVaultLocked, settingsVaultToken]);
 
   const fetchStatus = useCallback(async () => {
     setLoading(true);

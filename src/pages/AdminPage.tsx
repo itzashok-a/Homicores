@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -22,6 +22,7 @@ import {
   Tag,
   Trash2,
   Truck,
+  Unlock,
   Upload,
   Users,
   X,
@@ -33,7 +34,9 @@ import { SiteCustomizerTab } from '../components/admin/SiteCustomizerTab';
 import { RazorpaySettingsCard } from '../components/admin/RazorpaySettingsCard';
 import { EmailSettingsCard } from '../components/admin/EmailSettingsCard';
 import { ShiprocketSettingsCard } from '../components/admin/ShiprocketSettingsCard';
+import { SettingsVaultSection, type VaultStatus } from '../components/admin/SettingsVaultSection';
 import { openOrderInvoice } from '../lib/invoicePrint';
+import { supabase } from '../lib/supabase';
 import { uploadStoreImage } from '../lib/storageUpload';
 import type {
   CategoryInfo,
@@ -116,8 +119,73 @@ export const AdminPage: React.FC = () => {
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [vaultStatus, setVaultStatus] = useState<VaultStatus>('loading');
+  const [vaultInitError, setVaultInitError] = useState<string | null>(null);
+  const [settingsVaultToken, setSettingsVaultToken] = useState<string | null>(null);
   const [productSearch, setProductSearch] = useState('');
   const [orderSearch, setOrderSearch] = useState('');
+
+  const fetchVaultStatus = useCallback(async () => {
+    const { data, error } = await supabase.rpc('get_settings_lock_status');
+    if (error) {
+      const msg = error.message || '';
+      if (
+        msg.includes('does not exist') ||
+        msg.includes('Could not find') ||
+        error.code === 'PGRST202'
+      ) {
+        setVaultStatus('sql_needed');
+        setVaultInitError(null);
+      } else {
+        setVaultStatus('locked');
+        setVaultInitError(msg);
+      }
+      return;
+    }
+    setVaultInitError(null);
+    const hasPin = Boolean((data as { hasPin?: boolean } | null)?.hasPin);
+    setVaultStatus(hasPin ? 'locked' : 'no_pin');
+  }, []);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    void supabase.rpc('get_settings_lock_status').then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) {
+        const msg = error.message || '';
+        if (
+          msg.includes('does not exist') ||
+          msg.includes('Could not find') ||
+          error.code === 'PGRST202'
+        ) {
+          setVaultStatus('sql_needed');
+          setVaultInitError(null);
+        } else {
+          setVaultStatus('locked');
+          setVaultInitError(msg);
+        }
+        return;
+      }
+      setVaultInitError(null);
+      const hasPin = Boolean((data as { hasPin?: boolean } | null)?.hasPin);
+      setVaultStatus(hasPin ? 'locked' : 'no_pin');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (!settingsVaultToken) return;
+    const t = window.setTimeout(() => {
+      void supabase.rpc('lock_settings_vault');
+      setSettingsVaultToken(null);
+      setVaultStatus('locked');
+      showToast('Payments & Settings auto-locked after 15 minutes');
+    }, 15 * 60 * 1000);
+    return () => window.clearTimeout(t);
+  }, [settingsVaultToken, showToast]);
 
   // Product Modal State
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -352,6 +420,10 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleLogout = async () => {
+    if (settingsVaultToken) {
+      await supabase.rpc('lock_settings_vault');
+    }
+    setSettingsVaultToken(null);
     await signOutAdmin();
     setEmailInput('');
     setPinInput('');
@@ -766,6 +838,12 @@ export const AdminPage: React.FC = () => {
                 >
                   <item.icon className="w-4 h-4 shrink-0" />
                   <span>{item.label}</span>
+                  {item.id === 'settings' && vaultStatus === 'locked' && (
+                    <Lock className="w-3.5 h-3.5 ml-auto text-rose-500 shrink-0" />
+                  )}
+                  {item.id === 'settings' && vaultStatus === 'unlocked' && (
+                    <Unlock className="w-3.5 h-3.5 ml-auto text-emerald-500 shrink-0" />
+                  )}
                 </button>
               );
             })}
@@ -1618,59 +1696,103 @@ export const AdminPage: React.FC = () => {
 
           {/* 6. SETTINGS TAB */}
           {activeTab === 'settings' && (
-            <div className="space-y-6">
-              <RazorpaySettingsCard />
-              <ShiprocketSettingsCard />
-              <EmailSettingsCard />
+            <SettingsVaultSection
+              vaultStatus={vaultStatus}
+              initError={vaultInitError}
+              onRefreshStatus={fetchVaultStatus}
+              onUnlocked={(token) => {
+                setSettingsVaultToken(token);
+                setVaultStatus('unlocked');
+              }}
+              onLocked={() => {
+                setSettingsVaultToken(null);
+                setVaultStatus('locked');
+              }}
+              onPinRemoved={() => {
+                setSettingsVaultToken(null);
+                setVaultStatus('no_pin');
+              }}
+            >
+              <div className="space-y-6">
+                <RazorpaySettingsCard
+                  settingsVaultToken={settingsVaultToken}
+                  onVaultLocked={() => {
+                    setSettingsVaultToken(null);
+                    setVaultStatus('locked');
+                  }}
+                />
+                <ShiprocketSettingsCard
+                  settingsVaultToken={settingsVaultToken}
+                  onVaultLocked={() => {
+                    setSettingsVaultToken(null);
+                    setVaultStatus('locked');
+                  }}
+                />
+                <EmailSettingsCard
+                  settingsVaultToken={settingsVaultToken}
+                  onVaultLocked={() => {
+                    setSettingsVaultToken(null);
+                    setVaultStatus('locked');
+                  }}
+                />
 
-              <div className="bg-white rounded-2xl border border-neutral-200 p-6 space-y-6">
-                <div>
-                  <h2 className="font-bold text-lg">Store Configuration</h2>
-                  <p className="text-xs text-neutral-500 mt-0.5">
-                    All changes made in this admin panel sync live to the Supabase Cloud Database and
-                    update across all phones and browsers automatically.
-                  </p>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-4 text-sm">
-                  <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-neutral-200">
-                    <p className="text-xs text-neutral-500">Brand Name</p>
-                    <p className="font-bold mt-0.5">{siteConfig.brand.name}</p>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-neutral-200">
-                    <p className="text-xs text-neutral-500">Free Shipping Threshold</p>
-                    <p className="font-bold mt-0.5">
-                      {formatINR(siteConfig.brand.freeShippingThreshold)}
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-neutral-200">
-                    <p className="text-xs text-neutral-500">Support Phone</p>
-                    <p className="font-bold mt-0.5">{siteConfig.brand.supportPhone}</p>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-neutral-200">
-                    <p className="text-xs text-neutral-500">Support Email</p>
-                    <p className="font-bold mt-0.5">{siteConfig.brand.email}</p>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-neutral-200 flex items-center justify-between gap-4">
+                <div className="bg-white rounded-2xl border border-neutral-200 p-6 space-y-6">
                   <div>
-                    <p className="font-bold text-sm">Reset Storefront Data</p>
-                    <p className="text-xs text-neutral-500">
-                      Restore default product catalog, coupons, and website layout settings.
+                    <h2 className="font-bold text-lg">Store Configuration</h2>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      All changes made in this admin panel sync live to the Supabase Cloud Database
+                      and update across all phones and browsers automatically.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={resetStoreData}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#E11D48] text-[#E11D48] hover:bg-[#FFF1F2] text-xs font-bold transition"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset Defaults</span>
-                  </button>
+
+                  <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                    <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-neutral-200">
+                      <p className="text-xs text-neutral-500">Brand Name</p>
+                      <p className="font-bold mt-0.5">{siteConfig.brand.name}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-neutral-200">
+                      <p className="text-xs text-neutral-500">Free Shipping Threshold</p>
+                      <p className="font-bold mt-0.5">
+                        {formatINR(siteConfig.brand.freeShippingThreshold)}
+                      </p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-neutral-200">
+                      <p className="text-xs text-neutral-500">Support Phone</p>
+                      <p className="font-bold mt-0.5">{siteConfig.brand.supportPhone}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAFAFA] border border-neutral-200">
+                      <p className="text-xs text-neutral-500">Support Email</p>
+                      <p className="font-bold mt-0.5">{siteConfig.brand.email}</p>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-neutral-200 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="font-bold text-sm">Reset Storefront Data</p>
+                      <p className="text-xs text-neutral-500">
+                        Restore default product catalog, coupons, and website layout settings.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            'Are you sure you want to reset storefront catalog, coupons and settings to defaults?'
+                          )
+                        ) {
+                          resetStoreData();
+                        }
+                      }}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#E11D48] text-[#E11D48] hover:bg-[#FFF1F2] text-xs font-bold transition"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Reset Defaults</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </SettingsVaultSection>
           )}
         </div>
       </div>

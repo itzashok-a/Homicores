@@ -16,7 +16,15 @@ interface ShiprocketConfigStatus {
   updatedAt: string | null;
 }
 
-export const ShiprocketSettingsCard: React.FC = () => {
+interface ShiprocketSettingsCardProps {
+  settingsVaultToken?: string | null;
+  onVaultLocked?: () => void;
+}
+
+export const ShiprocketSettingsCard: React.FC<ShiprocketSettingsCardProps> = ({
+  settingsVaultToken = null,
+  onVaultLocked,
+}) => {
   const { showToast } = useStore();
   const [status, setStatus] = useState<ShiprocketConfigStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,12 +54,18 @@ export const ShiprocketSettingsCard: React.FC = () => {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        ...(settingsVaultToken ? { settingsVaultToken } : {}),
+      }),
     });
     const json = await res.json();
+    if (res.status === 403 || json?.code === 'VAULT_LOCKED') {
+      onVaultLocked?.();
+    }
     if (!res.ok) throw new Error(json?.error || 'Request failed.');
     return json as ShiprocketConfigStatus;
-  }, []);
+  }, [onVaultLocked, settingsVaultToken]);
 
   const applyStatus = useCallback((data: ShiprocketConfigStatus) => {
     setStatus(data);

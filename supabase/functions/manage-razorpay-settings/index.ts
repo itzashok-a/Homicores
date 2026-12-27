@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { verifySettingsVaultUnlock } from "../_shared/settingsVault.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -54,6 +55,13 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || "status");
+
+    if (action === "clear" || action === "save") {
+      const vaultCheck = await verifySettingsVaultUnlock(supabaseUrl, sbHeaders, body?.settingsVaultToken);
+      if (!vaultCheck.ok) {
+        return json({ error: vaultCheck.error, code: "VAULT_LOCKED" }, 403);
+      }
+    }
 
     if (action === "status") {
       const envKeyId = Deno.env.get("RAZORPAY_KEY_ID")?.trim();

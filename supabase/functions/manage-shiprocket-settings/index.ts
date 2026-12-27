@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { verifySettingsVaultUnlock } from "../_shared/settingsVault.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -117,6 +118,13 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || "status");
+
+    if (action === "clear" || action === "save") {
+      const vaultCheck = await verifySettingsVaultUnlock(supabaseUrl, sbHeaders, body?.settingsVaultToken);
+      if (!vaultCheck.ok) {
+        return json({ error: vaultCheck.error, code: "VAULT_LOCKED" }, 403);
+      }
+    }
 
     const dbRes = await fetch(
       `${supabaseUrl}/rest/v1/gateway_secrets?id=eq.shiprocket&select=key_id,key_secret,updated_at`,

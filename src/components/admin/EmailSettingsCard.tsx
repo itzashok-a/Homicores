@@ -11,7 +11,15 @@ interface EmailConfigStatus {
   updatedAt: string | null;
 }
 
-export const EmailSettingsCard: React.FC = () => {
+interface EmailSettingsCardProps {
+  settingsVaultToken?: string | null;
+  onVaultLocked?: () => void;
+}
+
+export const EmailSettingsCard: React.FC<EmailSettingsCardProps> = ({
+  settingsVaultToken = null,
+  onVaultLocked,
+}) => {
   const { siteConfig, showToast } = useStore();
   const [status, setStatus] = useState<EmailConfigStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,12 +43,18 @@ export const EmailSettingsCard: React.FC = () => {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        ...(settingsVaultToken ? { settingsVaultToken } : {}),
+      }),
     });
     const json = await res.json();
+    if (res.status === 403 || json?.code === 'VAULT_LOCKED') {
+      onVaultLocked?.();
+    }
     if (!res.ok) throw new Error(json?.error || 'Request failed.');
     return json as EmailConfigStatus;
-  }, []);
+  }, [onVaultLocked, settingsVaultToken]);
 
   const fetchStatus = useCallback(async () => {
     setLoading(true);
