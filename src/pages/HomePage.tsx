@@ -13,6 +13,8 @@ import {
 import { formatINR } from '../data/catalog';
 import { ProductCard } from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
+import { useVisualEditor } from '../context/VisualEditorContext';
+import { EditableBlock } from '../components/admin/EditableBlock';
 
 const FEATURED_SIZES = [
   { id: '20', label: '20cm | 1.2 L | 1-2', basePrice: 2299, baseMrp: 4000 },
@@ -31,6 +33,7 @@ const LID_OPTIONS = [
 export const HomePage: React.FC = () => {
   const { addToCart, products, siteConfig, customReviews } = useStore();
   const navigate = useNavigate();
+  const { isVisualEditing, previewHeroSlide, previewTestimonial } = useVisualEditor();
   const { sections, colors, hero, brand } = siteConfig;
   const featuredReviews = customReviews['hc-honeycomb-frypan'] || [];
 
@@ -80,10 +83,16 @@ export const HomePage: React.FC = () => {
   const featMrp = selectedSize.baseMrp + selectedLid.add;
 
   const heroSlides = hero.slides;
-  const currentHero = heroSlides.length > 0 ? heroSlides[heroIdx % heroSlides.length] : null;
+  const activeHeroIdx =
+    isVisualEditing && previewHeroSlide !== null ? previewHeroSlide : heroIdx;
+  const currentHero = heroSlides.length > 0 ? heroSlides[activeHeroIdx % heroSlides.length] : null;
   const testimonialsList = sections.testimonials.items;
+  const activeTestimonialIdx =
+    isVisualEditing && previewTestimonial !== null ? previewTestimonial : testimonialIdx;
   const currentTestimonial =
-    testimonialsList.length > 0 ? testimonialsList[testimonialIdx % testimonialsList.length] : null;
+    testimonialsList.length > 0
+      ? testimonialsList[activeTestimonialIdx % testimonialsList.length]
+      : null;
 
   return (
     <div
@@ -91,7 +100,8 @@ export const HomePage: React.FC = () => {
       style={{ backgroundColor: colors.background, color: colors.primary }}
     >
       {/* 1. SLIDESHOW */}
-      {hero.enabled && currentHero && (
+      <EditableBlock id="hero" label="Hero Banner Slideshow" isHidden={!hero.enabled || !currentHero}>
+      {currentHero && (
         <section className="px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-8 sm:pb-10">
           <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[380px] sm:min-h-[540px] lg:min-h-[620px] flex items-end sm:items-center">
             <img
@@ -136,7 +146,10 @@ export const HomePage: React.FC = () => {
                     onClick={() => setHeroIdx(idx)}
                     aria-label={`Slide ${idx + 1}`}
                     className={`h-2 rounded-full transition-all ${
-                      heroIdx % heroSlides.length === idx ? 'w-7 bg-white' : 'w-2 bg-white/45'
+                      heroSlides.length > 0 &&
+                      activeHeroIdx % heroSlides.length === idx
+                        ? 'w-7 bg-white'
+                        : 'w-2 bg-white/45'
                     }`}
                   />
                 ))}
@@ -163,9 +176,10 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
       )}
+      </EditableBlock>
 
       {/* 2. EXCLUSIVE RANGE OF BEST SELLERS */}
-      {sections.bestSellers.enabled && (
+      <EditableBlock id="bestSellers" label="Best Sellers Heading" isHidden={!sections.bestSellers.enabled}>
         <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-8 lg:py-14">
           <div className="flex items-end justify-between gap-4 mb-5 sm:mb-8">
             <h2 className="text-xl sm:text-4xl font-bold">{sections.bestSellers.title}</h2>
@@ -183,10 +197,10 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 3. CULINARY SHOWCASE BANNER */}
-      {sections.showcaseBanner.enabled && (
+      <EditableBlock id="showcaseBanner" label="Culinary Showcase Banner" isHidden={!sections.showcaseBanner.enabled}>
         <section className="px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
           <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] h-[260px] sm:h-[440px] lg:h-[520px] flex items-center justify-center text-center">
             <img
@@ -213,10 +227,10 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 4. EXCLUSIVE TRIPLY STEEL RANGE */}
-      {sections.triplyRange.enabled && (
+      <EditableBlock id="triplyRange" label="Triply Steel Range Heading" isHidden={!sections.triplyRange.enabled}>
         <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-8 sm:py-12 lg:py-16">
           <div className="flex items-end justify-between gap-4 mb-5 sm:mb-8">
             <h2 className="text-xl sm:text-4xl font-bold">{sections.triplyRange.title}</h2>
@@ -234,10 +248,10 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 5. MUST HAVE COMBO FOR EVERY HOME */}
-      {sections.combosRange.enabled && (
+      <EditableBlock id="combosRange" label="Combo Range Heading" isHidden={!sections.combosRange.enabled}>
         <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-14">
           <div className="flex items-end justify-between gap-3 mb-5 sm:mb-8">
             <div>
@@ -260,10 +274,10 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 6. INTERACTIVE IMAGE COMPARISON SLIDER */}
-      {sections.comparison.enabled && (
+      <EditableBlock id="comparison" label="Before / After Comparison Slider" isHidden={!sections.comparison.enabled}>
         <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-8 sm:py-12 lg:py-16">
           <div className="mb-5 sm:mb-8 space-y-1.5 sm:space-y-2 max-w-3xl">
             <p className="text-xs sm:text-base font-medium text-neutral-600">
@@ -325,10 +339,10 @@ export const HomePage: React.FC = () => {
             />
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 7. SCROLLING TEXT MARQUEE */}
-      {sections.marquee.enabled && sections.marquee.items.length > 0 && (
+      <EditableBlock id="marquee" label="Scrolling Text Marquee" isHidden={!sections.marquee.enabled || sections.marquee.items.length === 0}>
         <section className="border-y border-neutral-200 py-3.5 sm:py-5 overflow-hidden">
           <div className="animate-marquee text-lg sm:text-3xl font-bold tracking-tight">
             {[0, 1].map((dup) => (
@@ -343,10 +357,10 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 8. FEATURED PRODUCT SPOTLIGHT ON HOMEPAGE */}
-      {sections.featuredProduct.enabled && (
+      <EditableBlock id="featuredProduct" label="Featured Product Stock Alert" isHidden={!sections.featuredProduct.enabled}>
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 lg:py-20">
           <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div
@@ -488,10 +502,10 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 9. COLLAGE SECTION */}
-      {sections.collage.enabled && (
+      <EditableBlock id="collage" label="3-Layer Clad Collage & Photos" isHidden={!sections.collage.enabled}>
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 lg:py-16">
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start mb-10">
             <div className="lg:col-span-5 space-y-4">
@@ -584,10 +598,10 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 10. COUNTDOWN TIMER BANNER */}
-      {sections.countdown.enabled && (
+      <EditableBlock id="countdown" label="Flash Sale Countdown Banner" isHidden={!sections.countdown.enabled}>
         <section className="px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
           <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[320px] sm:min-h-[480px] flex items-center justify-center text-center text-white">
             <img
@@ -631,10 +645,10 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 11. INNOVATION STORY */}
-      {sections.innovationStory.enabled && (
+      <EditableBlock id="innovationStory" label="Innovation Story Section" isHidden={!sections.innovationStory.enabled}>
         <section className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center space-y-5">
           <h2 className="text-2xl sm:text-4xl font-bold leading-tight">
             {sections.innovationStory.title}
@@ -652,10 +666,11 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 12. TESTIMONIALS BANNER */}
-      {sections.testimonials.enabled && currentTestimonial && (
+      <EditableBlock id="testimonials" label="Customer Testimonials Banner" isHidden={!sections.testimonials.enabled || !currentTestimonial}>
+      {currentTestimonial && (
         <section className="px-3 sm:px-6 lg:px-8 py-4">
           <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[320px] sm:min-h-[460px] flex items-center justify-center text-center text-white">
             <img
@@ -685,7 +700,7 @@ export const HomePage: React.FC = () => {
                       onClick={() => setTestimonialIdx(i)}
                       aria-label={`Testimonial ${i + 1}`}
                       className={`h-2 rounded-full transition-all ${
-                        testimonialIdx % testimonialsList.length === i
+                        activeTestimonialIdx % testimonialsList.length === i
                           ? 'w-7 bg-white'
                           : 'w-2 bg-white/40'
                       }`}
@@ -697,9 +712,10 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
       )}
+      </EditableBlock>
 
       {/* 13. LEGACY STORY */}
-      {sections.legacyStory.enabled && (
+      <EditableBlock id="legacyStory" label="Chef / Brand Legacy Story" isHidden={!sections.legacyStory.enabled}>
         <section className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center space-y-5">
           <h2 className="text-2xl sm:text-4xl font-bold">{sections.legacyStory.title}</h2>
           <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
@@ -715,10 +731,10 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
         </section>
-      )}
+      </EditableBlock>
 
       {/* 14. NEWSLETTER */}
-      {sections.newsletter.enabled && (
+      <EditableBlock id="newsletter" label="Newsletter Signup Box" isHidden={!sections.newsletter.enabled}>
         <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-16 text-center space-y-5">
           <h2 className="text-2xl sm:text-4xl font-bold">{sections.newsletter.title}</h2>
           <p className="text-sm text-neutral-500">{sections.newsletter.subtitle}</p>
@@ -756,7 +772,7 @@ export const HomePage: React.FC = () => {
             </form>
           )}
         </section>
-      )}
+      </EditableBlock>
     </div>
   );
 };

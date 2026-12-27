@@ -3,6 +3,7 @@ import { COUPONS, PRODUCTS } from '../data/catalog';
 import { DEFAULT_SITE_CONFIG } from '../data/defaultSiteConfig';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabase } from '../lib/supabase';
 import type { SiteConfig } from '../types/siteConfig';
+import { SiteConfigPreviewContext } from './VisualEditorContext';
 import type {
   CartItem,
   CategoryInfo,
@@ -1526,6 +1527,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
 export function useStore() {
   const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error('useStore must be used inside StoreProvider');
-  return ctx;
+  const previewConfig = useContext(SiteConfigPreviewContext);
+  const merged = useMemo(() => {
+    if (!ctx) return null;
+    if (!previewConfig) return ctx;
+    return {
+      ...ctx,
+      siteConfig: previewConfig,
+      categories: Array.isArray(previewConfig.categories) ? previewConfig.categories : ctx.categories,
+    };
+  }, [ctx, previewConfig]);
+  if (!merged) throw new Error('useStore must be used inside StoreProvider');
+  return merged;
 }

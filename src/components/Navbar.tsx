@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { COLLECTIONS } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
+import { useVisualEditor } from '../context/VisualEditorContext';
+import { EditableBlock } from './admin/EditableBlock';
 
 export const BrandLogo: React.FC<{ light?: boolean }> = ({ light = false }) => {
   const { siteConfig } = useStore();
@@ -50,6 +52,7 @@ export const BrandLogo: React.FC<{ light?: boolean }> = ({ light = false }) => {
 
 export const Navbar: React.FC = () => {
   const { cartCount, wishlist, setCartOpen, setSearchOpen, siteConfig, categories, user } = useStore();
+  const { isVisualEditing } = useVisualEditor();
   const [openMenu, setOpenMenu] = useState<'shop' | 'category' | 'collection' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -59,6 +62,7 @@ export const Navbar: React.FC = () => {
     }`;
 
   return (
+    <EditableBlock id="brand" label="Header, Brand Logo & Support Phone">
     <header className="sticky top-0 z-40 bg-white border-b border-neutral-200/80">
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-10 h-16 lg:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Mobile Menu + Logo */}
@@ -79,7 +83,9 @@ export const Navbar: React.FC = () => {
           {/* Shop dropdown */}
           <div
             className="relative"
-            onMouseEnter={() => setOpenMenu('shop')}
+            onMouseEnter={() => {
+              if (!isVisualEditing) setOpenMenu('shop');
+            }}
             onMouseLeave={() => setOpenMenu(null)}
           >
             <Link
@@ -115,7 +121,9 @@ export const Navbar: React.FC = () => {
           {/* Shop By Category dropdown */}
           <div
             className="relative"
-            onMouseEnter={() => setOpenMenu('category')}
+            onMouseEnter={() => {
+              if (!isVisualEditing) setOpenMenu('category');
+            }}
             onMouseLeave={() => setOpenMenu(null)}
           >
             <Link
@@ -162,7 +170,9 @@ export const Navbar: React.FC = () => {
           {/* Collection dropdown */}
           <div
             className="relative"
-            onMouseEnter={() => setOpenMenu('collection')}
+            onMouseEnter={() => {
+              if (!isVisualEditing) setOpenMenu('collection');
+            }}
             onMouseLeave={() => setOpenMenu(null)}
           >
             <Link
@@ -329,5 +339,6 @@ export const Navbar: React.FC = () => {
         </div>
       )}
     </header>
+    </EditableBlock>
   );
 };

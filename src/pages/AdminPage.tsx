@@ -727,12 +727,18 @@ export const AdminPage: React.FC = () => {
       </div>
 
       <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-5 sm:py-8 grid lg:grid-cols-12 gap-5 lg:gap-8">
-        {/* Sidebar Navigation (horizontal scroll bar on mobile, sidebar on desktop) */}
-        <aside className="lg:col-span-3">
-          <nav className="bg-white rounded-2xl border border-neutral-200 p-2 sm:p-2.5 flex lg:flex-col gap-1.5 lg:gap-1 overflow-x-auto no-scrollbar lg:sticky lg:top-24">
+        {/* Sidebar Navigation (horizontal bar in Visual Editor, sidebar on other tabs) */}
+        <aside className={activeTab === 'customizer' ? 'lg:col-span-12' : 'lg:col-span-3'}>
+          <nav
+            className={`bg-white rounded-2xl border border-neutral-200 p-2 sm:p-2.5 flex gap-1.5 overflow-x-auto no-scrollbar ${
+              activeTab === 'customizer'
+                ? 'flex-row items-center'
+                : 'lg:flex-col lg:gap-1 lg:sticky lg:top-24'
+            }`}
+          >
             {[
               { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-              { id: 'customizer', label: 'Customizer (A–Z)', icon: Paintbrush },
+              { id: 'customizer', label: 'Visual Customizer', icon: Paintbrush },
               { id: 'products', label: `Products (${products.length})`, icon: ShoppingBag },
               { id: 'categories', label: `Categories (${categories.length})`, icon: Layers },
               { id: 'orders', label: `Orders (${orders.length})`, icon: Package },
@@ -750,7 +756,9 @@ export const AdminPage: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id as AdminTab)}
-                  className={`shrink-0 lg:w-full flex items-center gap-2 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition text-left whitespace-nowrap ${
+                  className={`shrink-0 flex items-center gap-2 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition text-left whitespace-nowrap ${
+                    activeTab === 'customizer' ? '' : 'lg:w-full'
+                  } ${
                     active
                       ? 'bg-[#171717] text-white'
                       : 'text-neutral-700 hover:bg-neutral-100'
@@ -765,7 +773,7 @@ export const AdminPage: React.FC = () => {
         </aside>
 
         {/* Main Panel */}
-        <div className="lg:col-span-9 space-y-6">
+        <div className={activeTab === 'customizer' ? 'lg:col-span-12 space-y-6' : 'lg:col-span-9 space-y-6'}>
           {/* 1. OVERVIEW TAB */}
           {activeTab === 'overview' && (
             <>

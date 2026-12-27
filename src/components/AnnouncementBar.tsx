@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
+import { EditableBlock } from './admin/EditableBlock';
 
 export const AnnouncementBar: React.FC = () => {
   const { siteConfig } = useStore();
@@ -17,18 +18,23 @@ export const AnnouncementBar: React.FC = () => {
     return () => window.clearInterval(id);
   }, [siteConfig.announcement.enabled, slides.length]);
 
-  if (!siteConfig.announcement.enabled || slides.length === 0) return null;
-
-  const current = slides[idx % slides.length];
+  const isHidden = !siteConfig.announcement.enabled || slides.length === 0;
+  const current = slides.length > 0 ? slides[idx % slides.length] : null;
 
   return (
-    <div
-      className="text-xs font-medium"
-      style={{
-        backgroundColor: siteConfig.colors.topbarBg,
-        color: siteConfig.colors.topbarText,
-      }}
+    <EditableBlock
+      id="announcement"
+      label="Top Announcement Bar"
+      isHidden={isHidden}
     >
+      {current ? (
+        <div
+          className="text-xs font-medium"
+          style={{
+            backgroundColor: siteConfig.colors.topbarBg,
+            color: siteConfig.colors.topbarText,
+          }}
+        >
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 min-h-[38px] py-1.5 flex items-center justify-between gap-2">
         <span className="hidden lg:inline-block w-32" />
 
@@ -76,5 +82,7 @@ export const AnnouncementBar: React.FC = () => {
         </div>
       </div>
     </div>
+      ) : null}
+    </EditableBlock>
   );
 };

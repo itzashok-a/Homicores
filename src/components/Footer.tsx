@@ -3,17 +3,21 @@ import { Link } from 'react-router-dom';
 import { Home, MessageSquareHeart, Search, ShieldCheck, ShoppingBag, Store, Truck, User } from 'lucide-react';
 import { BrandLogo } from './Navbar';
 import { useStore } from '../context/StoreContext';
+import { useVisualEditor } from '../context/VisualEditorContext';
+import { EditableBlock } from './admin/EditableBlock';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export const Footer: React.FC = () => {
   const { cartCount, setCartOpen, setSearchOpen, siteConfig, user } = useStore();
+  const { isVisualEditing } = useVisualEditor();
   const perkIcons = [MessageSquareHeart, Truck, ShieldCheck];
 
   return (
     <>
-      {/* Multicolumn with Icons */}
-      <section className="border-t border-neutral-200 bg-white">
+      <EditableBlock id="footer" label="Footer, Perks & Contact Info">
+        {/* Multicolumn with Icons */}
+        <section className="border-t border-neutral-200 bg-white">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
           {siteConfig.footer.perks.map((perk, idx) => {
             const Icon = perkIcons[idx % perkIcons.length];
@@ -175,8 +179,10 @@ export const Footer: React.FC = () => {
           </div>
         </div>
       </footer>
+      </EditableBlock>
 
       {/* Mobile Sticky Bottom Dock */}
+      {!isVisualEditing && (
       <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white border-t border-neutral-200 px-4 py-2 flex items-center justify-between text-[11px] font-medium text-[#171717]">
         <Link to="/" className="flex flex-col items-center gap-0.5">
           <Home className="w-5 h-5" />
@@ -207,6 +213,7 @@ export const Footer: React.FC = () => {
           <span>{user ? 'Account' : 'Login'}</span>
         </Link>
       </div>
+      )}
     </>
   );
 };
