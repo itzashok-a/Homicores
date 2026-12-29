@@ -262,7 +262,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(() =>
     mergeSiteConfig(safeLoad<Partial<SiteConfig>>('hc_site_config', {}))
   );
-  const [products, setProducts] = useState<Product[]>(() => safeLoad('hc_products', PRODUCTS));
+  const [products, setProducts] = useState<Product[]>(() => {
+    const loaded = safeLoad<Product[]>('hc_products', PRODUCTS);
+    return Array.isArray(loaded) && loaded.length > 0 ? loaded : PRODUCTS;
+  });
   const [coupons, setCoupons] = useState<CouponRule[]>(() => safeLoad('hc_coupons', DEFAULT_COUPONS));
   const [inquiries, setInquiries] = useState<InquiryRecord[]>(() =>
     safeLoad<InquiryRecord[]>('hc_inquiries', []).filter(
@@ -357,6 +360,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     if (prodRes.data && prodRes.data.length > 0) {
       setProducts(prodRes.data.map((row) => row.data as Product));
+    } else if (prodRes.data && prodRes.data.length === 0) {
+      setProducts((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        const missing = PRODUCTS.filter((p) => !existingIds.has(p.id));
+        if (prev.length === 0) return PRODUCTS;
+        return missing.length > 0 ? [...prev, ...missing] : prev;
+      });
     }
 
     if (coupRes.data && (coupRes.data.length > 0 || dbInitialized)) {
@@ -646,7 +656,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (e.key === 'hc_site_config') {
           setSiteConfig(mergeSiteConfig(JSON.parse(e.newValue) as Partial<SiteConfig>));
         } else if (e.key === 'hc_products') {
-          setProducts(JSON.parse(e.newValue) as Product[]);
+          const parsed = JSON.parse(e.newValue) as Product[];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setProducts(parsed);
+          }
         } else if (e.key === 'hc_coupons') {
           setCoupons(JSON.parse(e.newValue) as CouponRule[]);
         } else if (e.key === 'hc_orders') {
