@@ -100,6 +100,7 @@ export const AdminPage: React.FC = () => {
     addProduct,
     updateProduct,
     deleteProduct,
+    seedMissingDemoProducts,
     updateOrderStatus,
     updateOrderTracking,
     scheduleShiprocketPickup,
@@ -1006,14 +1007,25 @@ export const AdminPage: React.FC = () => {
                     className="w-full pl-10 pr-4 py-2.5 rounded-full border border-neutral-300 text-xs focus:outline-none focus:border-[#171717]"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={openNewProductModal}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold transition"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add New Product</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void seedMissingDemoProducts()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-[#171717] text-xs font-semibold transition"
+                    title="Ensure every category has realistic demo cookware products"
+                  >
+                    <Layers className="w-4 h-4" />
+                    <span>Fill All Categories (Demo Products)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openNewProductModal}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold transition"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add New Product</span>
+                  </button>
+                </div>
               </div>
 
               <div className="overflow-x-auto">

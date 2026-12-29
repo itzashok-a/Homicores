@@ -81,6 +81,7 @@ interface StoreContextValue {
   addProduct: (product: Product) => void;
   updateProduct: (product: Product) => void;
   deleteProduct: (productId: string) => void;
+  seedMissingDemoProducts: () => Promise<number>;
   updateOrderStatus: (orderId: string, status: OrderRecord['status']) => void;
   updateOrderTracking: (
     orderId: string,
@@ -354,7 +355,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setSiteConfig(mergeSiteConfig(cfgRes.data.config as Partial<SiteConfig>));
     }
 
-    if (prodRes.data && (prodRes.data.length > 0 || dbInitialized)) {
+    if (prodRes.data && prodRes.data.length > 0) {
       setProducts(prodRes.data.map((row) => row.data as Product));
     }
 
@@ -1523,6 +1524,107 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  const seedMissingDemoProducts = async (): Promise<number> => {
+    const existingIds = new Set(products.map((p) => p.id));
+    const added: Product[] = [];
+
+    for (const demo of PRODUCTS) {
+      if (!existingIds.has(demo.id)) {
+        added.push(demo);
+        existingIds.add(demo.id);
+      }
+    }
+
+    const combinedSoFar = [...products, ...added];
+
+    for (const cat of categories) {
+      const countInCat = combinedSoFar.filter((p) => p.category === cat.slug).length;
+      if (countInCat >= 2) continue;
+      for (let slot = countInCat + 1; slot <= 2; slot++) {
+        const genId = `hc-demo-${cat.slug}-${slot}`;
+        if (existingIds.has(genId)) continue;
+        const sampleProd: Product = {
+          id: genId,
+          slug: `${cat.slug}-triply-edition-${slot}`,
+          name: `${cat.name} — Triply HoneyComb Edition ${slot}`,
+          shortName: `${cat.name} Edition ${slot}`,
+          subtitle: cat.tagline || `3-Layer Triply ${cat.name} · Gas & Induction Ready`,
+          category: cat.slug,
+          categoryLabel: cat.name,
+          collection: 'honeycomb',
+          material: 'Honeycomb Triply',
+          badge: 'Save 40%',
+          isNew: true,
+          rating: 4.9,
+          reviewCount: 0,
+          warrantyYears: 5,
+          cooktops: ['Gas', 'Induction', 'Ceramic'],
+          images: [cat.image || '/images/prod-honeycomb-kadai.webp', '/images/hero-cookware.webp'],
+          description: `Crafted with Homicores 3-layer bonded construction for everyday ${cat.name.toLowerCase()} cooking on gas and induction.`,
+          highlights: [
+            'Food-grade 18/8 SS 304 interior',
+            'Even heat distribution with encapsulated aluminum core',
+            '5-Year Homicores Warranty',
+          ],
+          variants: [
+            {
+              id: `${genId}-std`,
+              label: 'Standard',
+              capacityOrSize: 'Standard',
+              price: 1899 + slot * 300,
+              mrp: 3299 + slot * 500,
+              sku: `HC-${cat.slug.slice(0, 3).toUpperCase()}-0${slot}`,
+              weight: '1.45 kg',
+            },
+          ],
+          specs: [
+            { label: 'Construction', value: '3-Layer Triply Clad' },
+            { label: 'Warranty', value: '5 Years' },
+          ],
+          careTips: ['Hand wash or dishwasher safe on gentle cycle.'],
+          reviews: [],
+        };
+        added.push(sampleProd);
+        combinedSoFar.push(sampleProd);
+        existingIds.add(genId);
+      }
+    }
+
+    const nextProducts = [...products, ...added];
+    if (added.length > 0) {
+      setProducts(nextProducts);
+    }
+
+    if (isAdmin) {
+      setCloudStatus('syncing');
+      const { error } = await supabase.from('products').upsert(
+        nextProducts.map((p, idx) => ({
+          id: p.id,
+          slug: p.slug,
+          category: p.category,
+          collection: p.collection,
+          sort_order: idx,
+          data: p,
+          updated_at: new Date().toISOString(),
+        })),
+        { onConflict: 'id' }
+      );
+      markCloudResult(error);
+      if (error) {
+        showToast(`Cloud sync error: ${error.message}`);
+        return added.length;
+      }
+    }
+
+    if (added.length === 0) {
+      showToast(`All ${nextProducts.length} products across every category are synced!`);
+      return 0;
+    }
+
+    showToast(`Added ${added.length} demo product(s) across all categories!`);
+    return added.length;
+  };
+
   const resetSiteConfig = () => {
     updateSiteConfig(DEFAULT_SITE_CONFIG, true);
     showToast('Website theme & layout reset to defaults');
@@ -1614,6 +1716,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         addProduct,
         updateProduct,
         deleteProduct,
+        seedMissingDemoProducts,
         updateOrderStatus,
         updateOrderTracking,
         scheduleShiprocketPickup,
