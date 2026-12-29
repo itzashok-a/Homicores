@@ -3,6 +3,7 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --color-ink: #171717;
+  --color-ink-muted: #525252;
   --color-topbar: #303131;
   --color-footer: #1F1F1F;
   --color-sale: #E11D48;
@@ -27,6 +28,28 @@
   select,
   summary {
     cursor: pointer;
+  }
+}
+
+@layer components {
+  .hc-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90;
+  }
+
+  .hc-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold border bg-white text-[#171717] transition hover:bg-neutral-100;
+  }
+
+  .hc-btn-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold bg-white text-[#171717] transition hover:bg-neutral-200;
+  }
+
+  .hc-btn-chip {
+    @apply inline-flex items-center justify-center rounded-full px-3 py-1.5 text-xs font-medium border transition whitespace-nowrap shrink-0;
+  }
+
+  .hc-btn-icon {
+    @apply relative inline-flex items-center justify-center w-10 h-10 rounded-full text-[#171717] hover:bg-neutral-100 transition;
   }
 }
 

@@ -16,6 +16,7 @@ import type { SiteConfig } from '../../types/siteConfig';
 const STUDIO_IMAGES = [
   { label: 'Hero Cookware Set', url: '/images/hero-cookware.webp' },
   { label: 'Zero-Oil Culinary', url: '/images/hero-zero-oil.webp' },
+  { label: 'Triply Steel Fry Pan (Compare)', url: '/images/compare-triply-frypan.jpg' },
   { label: 'Honey Comb Kadai', url: '/images/prod-honeycomb-kadai.webp' },
   { label: 'Honey Comb Fry Pan', url: '/images/prod-honeycomb-frypan.webp' },
   { label: 'Roti & Dosa Tawa', url: '/images/prod-roti-tawa.webp' },

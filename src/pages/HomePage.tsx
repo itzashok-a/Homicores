@@ -21,7 +21,7 @@ const FEATURED_SIZES = [
   { id: '22', label: '22cm | 1.4 L | 3-4', basePrice: 2499, baseMrp: 4300 },
   { id: '24', label: '24cm | 1.7 L | 4-5', basePrice: 2699, baseMrp: 4700 },
   { id: '26', label: '26cm | 2.2 L | 6-7', basePrice: 2999, baseMrp: 5200 },
-  { id: 'combo', label: '20CM+24CM ( MOST SELLING COMBO )', basePrice: 4499, baseMrp: 8200 },
+  { id: 'combo', label: '20cm + 24cm (Best-selling combo)', basePrice: 4499, baseMrp: 8200 },
 ];
 
 const LID_OPTIONS = [
@@ -102,8 +102,8 @@ export const HomePage: React.FC = () => {
       {/* 1. SLIDESHOW */}
       <EditableBlock id="hero" label="Hero Banner Slideshow" isHidden={!hero.enabled || !currentHero}>
       {currentHero && (
-        <section className="px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-8 sm:pb-10">
-          <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[380px] sm:min-h-[540px] lg:min-h-[620px] flex items-end sm:items-center">
+        <section className="px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-4 sm:pb-6">
+          <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[360px] sm:min-h-[480px] lg:min-h-[540px] flex items-end sm:items-center">
             <img
               src={currentHero.image}
               alt={currentHero.title}
@@ -113,9 +113,9 @@ export const HomePage: React.FC = () => {
             />
             <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
 
-            <div className="relative z-10 p-5 pb-16 sm:p-12 lg:p-16 max-w-2xl text-white space-y-3 sm:space-y-4">
+            <div className="relative z-10 p-5 pb-16 sm:p-12 lg:p-14 max-w-2xl text-white space-y-3 sm:space-y-4">
               <p
-                className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em]"
+                className="text-xs sm:text-sm font-bold tracking-wide"
                 style={{ color: colors.topbarHighlight }}
               >
                 {currentHero.eyebrow}
@@ -123,13 +123,13 @@ export const HomePage: React.FC = () => {
               <h1 className="text-2xl sm:text-5xl lg:text-6xl font-bold leading-tight sm:leading-none">
                 {currentHero.title}
               </h1>
-              <p className="text-xs sm:text-base text-white/85 max-w-lg leading-relaxed">
+              <p className="text-sm sm:text-base text-white/80 max-w-lg leading-relaxed">
                 {currentHero.subtitle}
               </p>
               <div className="pt-1 sm:pt-2">
                 <Link
                   to={currentHero.to || '/shop'}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-7 sm:py-3.5 rounded-full bg-white text-[#171717] hover:bg-neutral-200 text-xs sm:text-sm font-semibold transition"
+                  className="hc-btn-light"
                 >
                   <span>{currentHero.cta}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -138,27 +138,31 @@ export const HomePage: React.FC = () => {
             </div>
 
             {heroSlides.length > 1 && (
-              <div className="absolute bottom-4 right-4 sm:bottom-5 sm:right-5 z-10 flex items-center gap-1.5 sm:gap-2">
+              <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-5 z-10 flex items-center gap-1">
                 {heroSlides.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setHeroIdx(idx)}
                     aria-label={`Slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all ${
-                      heroSlides.length > 0 &&
-                      activeHeroIdx % heroSlides.length === idx
-                        ? 'w-7 bg-white'
-                        : 'w-2 bg-white/45'
-                    }`}
-                  />
+                    className="min-w-7 min-h-7 p-2 flex items-center justify-center rounded-full hover:bg-white/10 transition"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all ${
+                        heroSlides.length > 0 &&
+                        activeHeroIdx % heroSlides.length === idx
+                          ? 'w-7 bg-white'
+                          : 'w-2 bg-white/50'
+                      }`}
+                    />
+                  </button>
                 ))}
                 <button
                   type="button"
                   onClick={() =>
                     setHeroIdx((p) => (p - 1 + heroSlides.length) % heroSlides.length)
                   }
-                  className="ml-2 w-9 h-9 rounded-full bg-black/50 hover:bg-black text-white flex items-center justify-center"
+                  className="ml-1 w-9 h-9 rounded-full bg-black/50 hover:bg-black text-white flex items-center justify-center transition"
                   aria-label="Previous slide"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -166,7 +170,7 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setHeroIdx((p) => (p + 1) % heroSlides.length)}
-                  className="w-9 h-9 rounded-full bg-black/50 hover:bg-black text-white flex items-center justify-center"
+                  className="w-9 h-9 rounded-full bg-black/50 hover:bg-black text-white flex items-center justify-center transition"
                   aria-label="Next slide"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -178,22 +182,23 @@ export const HomePage: React.FC = () => {
       )}
       </EditableBlock>
 
-      {/* 2. EXCLUSIVE RANGE OF BEST SELLERS */}
+      {/* 2. BEST SELLERS */}
       <EditableBlock id="bestSellers" label="Best Sellers Heading" isHidden={!sections.bestSellers.enabled}>
-        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-8 lg:py-14">
-          <div className="flex items-end justify-between gap-4 mb-5 sm:mb-8">
-            <h2 className="text-xl sm:text-4xl font-bold">{sections.bestSellers.title}</h2>
+        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-5 sm:py-7 lg:py-8">
+          <div className="flex items-end justify-between gap-4 mb-3 sm:mb-4">
+            <h2 className="text-xl sm:text-4xl font-bold text-[#171717]">{sections.bestSellers.title}</h2>
             <Link
               to="/shop"
-              className="text-xs sm:text-sm font-semibold underline underline-offset-4 hover:opacity-70 shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm sm:text-base font-semibold underline underline-offset-4 text-[#171717] hover:opacity-75 shrink-0"
             >
-              View all
+              <span>View all</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-7">
             {bestSellers.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductCard key={p.id} product={p} priority />
             ))}
           </div>
         </section>
@@ -201,8 +206,8 @@ export const HomePage: React.FC = () => {
 
       {/* 3. CULINARY SHOWCASE BANNER */}
       <EditableBlock id="showcaseBanner" label="Culinary Showcase Banner" isHidden={!sections.showcaseBanner.enabled}>
-        <section className="px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-          <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] h-[260px] sm:h-[440px] lg:h-[520px] flex items-center justify-center text-center">
+        <section className="px-3 sm:px-6 lg:px-8 py-3 sm:py-5">
+          <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] h-[250px] sm:h-[400px] lg:h-[460px] flex items-center justify-center text-center">
             <img
               src={sections.showcaseBanner.image}
               alt={sections.showcaseBanner.title}
@@ -212,15 +217,15 @@ export const HomePage: React.FC = () => {
             />
             <div className="absolute inset-0 bg-black/35" />
             <div className="relative z-10 px-6 max-w-xl text-white space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold uppercase tracking-widest">
-                <Flame className="w-3.5 h-3.5 text-[#FCD34D]" /> {sections.showcaseBanner.eyebrow}
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold tracking-wide">
+                <Flame className="w-3.5 h-3.5" style={{ color: colors.topbarHighlight }} /> {sections.showcaseBanner.eyebrow}
               </span>
               <h2 className="text-3xl sm:text-5xl font-bold leading-tight">
                 {sections.showcaseBanner.title}
               </h2>
               <Link
                 to={sections.showcaseBanner.ctaLink || '/collections/honeycomb'}
-                className="inline-block px-7 py-3 rounded-full bg-white text-[#171717] text-sm font-semibold hover:bg-neutral-200 transition"
+                className="hc-btn-light"
               >
                 {sections.showcaseBanner.ctaText}
               </Link>
@@ -231,14 +236,15 @@ export const HomePage: React.FC = () => {
 
       {/* 4. EXCLUSIVE TRIPLY STEEL RANGE */}
       <EditableBlock id="triplyRange" label="Triply Steel Range Heading" isHidden={!sections.triplyRange.enabled}>
-        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-8 sm:py-12 lg:py-16">
-          <div className="flex items-end justify-between gap-4 mb-5 sm:mb-8">
-            <h2 className="text-xl sm:text-4xl font-bold">{sections.triplyRange.title}</h2>
+        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-5 sm:py-7 lg:py-8">
+          <div className="flex items-end justify-between gap-4 mb-3 sm:mb-4">
+            <h2 className="text-xl sm:text-4xl font-bold text-[#171717]">{sections.triplyRange.title}</h2>
             <Link
               to="/collections/triply"
-              className="text-xs sm:text-sm font-semibold underline underline-offset-4 hover:opacity-70 shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm sm:text-base font-semibold underline underline-offset-4 text-[#171717] hover:opacity-75 shrink-0"
             >
-              View all
+              <span>View all</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -250,21 +256,22 @@ export const HomePage: React.FC = () => {
         </section>
       </EditableBlock>
 
-      {/* 5. MUST HAVE COMBO FOR EVERY HOME */}
+      {/* 5. MUST-HAVE COMBO FOR EVERY HOME */}
       <EditableBlock id="combosRange" label="Combo Range Heading" isHidden={!sections.combosRange.enabled}>
-        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-14">
-          <div className="flex items-end justify-between gap-3 mb-5 sm:mb-8">
+        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-5 sm:py-7 lg:py-8">
+          <div className="flex items-end justify-between gap-3 mb-3 sm:mb-4">
             <div>
-              <p className="text-xs sm:text-sm font-medium text-neutral-500 mb-0.5 sm:mb-1">
+              <p className="text-xs sm:text-sm font-medium text-[#525252] mb-0.5 sm:mb-1">
                 {sections.combosRange.subtitle}
               </p>
-              <h2 className="text-xl sm:text-4xl font-bold">{sections.combosRange.title}</h2>
+              <h2 className="text-xl sm:text-4xl font-bold text-[#171717]">{sections.combosRange.title}</h2>
             </div>
             <Link
               to="/collections/super-combos"
-              className="text-xs sm:text-sm font-semibold underline underline-offset-4 hover:opacity-70 shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm sm:text-base font-semibold underline underline-offset-4 text-[#171717] hover:opacity-75 shrink-0"
             >
-              View all combos
+              <span>View all combos</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -278,18 +285,18 @@ export const HomePage: React.FC = () => {
 
       {/* 6. INTERACTIVE IMAGE COMPARISON SLIDER */}
       <EditableBlock id="comparison" label="Before / After Comparison Slider" isHidden={!sections.comparison.enabled}>
-        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-8 sm:py-12 lg:py-16">
-          <div className="mb-5 sm:mb-8 space-y-1.5 sm:space-y-2 max-w-3xl">
-            <p className="text-xs sm:text-base font-medium text-neutral-600">
+        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-5 sm:py-7 lg:py-9">
+          <div className="mb-3 sm:mb-5 space-y-1.5 max-w-3xl">
+            <p className="text-sm sm:text-base font-medium text-[#525252]">
               {sections.comparison.subtitle}
             </p>
-            <h2 className="text-xl sm:text-4xl lg:text-5xl font-bold uppercase italic leading-tight">
+            <h2 className="text-xl sm:text-4xl lg:text-5xl font-bold italic leading-tight text-[#171717]">
               {sections.comparison.title}
             </h2>
           </div>
 
           <div
-            className="relative rounded-2xl sm:rounded-3xl overflow-hidden aspect-square sm:aspect-auto sm:h-[500px] lg:h-[600px] select-none border border-neutral-200 touch-pan-y"
+            className="relative rounded-2xl sm:rounded-3xl overflow-hidden aspect-square sm:aspect-auto sm:h-[460px] lg:h-[540px] select-none border border-neutral-200 touch-pan-y"
             style={{ backgroundColor: colors.cardSurface }}
           >
             <img
@@ -299,7 +306,7 @@ export const HomePage: React.FC = () => {
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover"
             />
-            <span className="absolute top-3 right-3 sm:top-5 sm:right-5 z-10 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-black/75 text-white text-[10px] sm:text-xs font-bold">
+            <span className="absolute top-3 right-3 sm:top-5 sm:right-5 z-10 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#171717]/80 text-white text-xs font-bold">
               {sections.comparison.rightLabel}
             </span>
 
@@ -314,16 +321,16 @@ export const HomePage: React.FC = () => {
                 decoding="async"
                 className="w-full h-full object-cover"
               />
-              <span className="absolute top-3 left-3 sm:top-5 sm:left-5 z-10 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white text-[#171717] text-[10px] sm:text-xs font-bold shadow">
+              <span className="absolute top-3 left-3 sm:top-5 sm:left-5 z-10 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white text-[#171717] text-xs font-bold shadow border border-neutral-200">
                 {sections.comparison.leftLabel}
               </span>
             </div>
 
             <div
-              className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg pointer-events-none"
+              className="absolute top-0 bottom-0 -translate-x-1/2 w-[3px] bg-[#171717] ring-2 ring-white shadow-lg pointer-events-none z-10"
               style={{ left: `${comparePct}%` }}
             >
-              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-white text-[#171717] shadow-xl flex items-center justify-center border border-neutral-200">
+              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-white text-[#171717] shadow-xl flex items-center justify-center border-2 border-[#171717]">
                 <ArrowLeftRight className="w-4 h-4" />
               </div>
             </div>
@@ -361,8 +368,8 @@ export const HomePage: React.FC = () => {
 
       {/* 8. FEATURED PRODUCT SPOTLIGHT ON HOMEPAGE */}
       <EditableBlock id="featuredProduct" label="Featured Product Stock Alert" isHidden={!sections.featuredProduct.enabled}>
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 lg:py-20">
-          <div className="grid lg:grid-cols-12 gap-10 items-start">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div
               className="lg:col-span-6 rounded-3xl overflow-hidden aspect-square"
               style={{ backgroundColor: colors.cardSurface }}
@@ -376,11 +383,11 @@ export const HomePage: React.FC = () => {
               />
             </div>
 
-            <div className="lg:col-span-6 space-y-5 lg:pt-4">
-              <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
+            <div className="lg:col-span-6 space-y-4 lg:pt-2">
+              <p className="text-xs font-semibold tracking-wider text-[#525252]">
                 Vendor: {brand.name}
               </p>
-              <h2 className="text-3xl sm:text-4xl font-bold">Triply Honey Comb Fry Pan</h2>
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#171717]">Triply Honey Comb Fry Pan</h2>
 
               {featuredReviews.length > 0 && (
                 <div className="flex items-center gap-3">
@@ -389,12 +396,12 @@ export const HomePage: React.FC = () => {
                       <Star key={i} className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
                     ))}
                   </div>
-                  <span className="text-sm font-bold">
+                  <span className="text-sm font-bold text-[#171717]">
                     {(
                       featuredReviews.reduce((a, r) => a + r.rating, 0) / featuredReviews.length
                     ).toFixed(1)}
                   </span>
-                  <span className="text-xs text-neutral-500">
+                  <span className="text-xs text-[#525252]">
                     {featuredReviews.length} review{featuredReviews.length === 1 ? '' : 's'}
                   </span>
                 </div>
@@ -407,7 +414,7 @@ export const HomePage: React.FC = () => {
                 >
                   {formatINR(featPrice)}
                 </span>
-                <span className="text-base text-neutral-400 line-through">
+                <span className="text-base text-[#737373] line-through">
                   {formatINR(featMrp)}
                 </span>
                 <span
@@ -428,19 +435,17 @@ export const HomePage: React.FC = () => {
               )}
 
               <div className="space-y-2">
-                <p className="text-xs font-bold text-neutral-700">
-                  Size: <span className="font-normal">{selectedSize.label}</span>
-                </p>
+                <p className="text-xs font-bold text-[#171717]">Size</p>
                 <div className="flex flex-wrap gap-2">
                   {FEATURED_SIZES.map((sz, i) => (
                     <button
                       key={sz.id}
                       type="button"
                       onClick={() => setFeatSizeIdx(i)}
-                      className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition ${
+                      className={`hc-btn-chip ${
                         featSizeIdx === i
                           ? 'text-white border-transparent'
-                          : 'bg-white border-neutral-300 hover:border-neutral-800'
+                          : 'bg-white border-neutral-300 text-[#171717] hover:border-[#171717]'
                       }`}
                       style={
                         featSizeIdx === i ? { backgroundColor: colors.primary } : undefined
@@ -453,19 +458,17 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-bold text-neutral-700">
-                  Lid Option: <span className="font-normal">{selectedLid.label}</span>
-                </p>
+                <p className="text-xs font-bold text-[#171717]">Lid Option</p>
                 <div className="flex flex-wrap gap-2">
                   {LID_OPTIONS.map((lid, i) => (
                     <button
                       key={lid.id}
                       type="button"
                       onClick={() => setFeatLidIdx(i)}
-                      className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition ${
+                      className={`hc-btn-chip ${
                         featLidIdx === i
                           ? 'text-white border-transparent'
-                          : 'bg-white border-neutral-300 hover:border-neutral-800'
+                          : 'bg-white border-neutral-300 text-[#171717] hover:border-[#171717]'
                       }`}
                       style={
                         featLidIdx === i ? { backgroundColor: colors.primary } : undefined
@@ -477,11 +480,11 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => addToCart('hc-honeycomb-frypan', undefined, 1, true)}
-                  className="flex-1 py-4 px-7 rounded-full text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition hover:opacity-90"
+                  className="hc-btn-primary w-full"
                   style={{ backgroundColor: colors.primary }}
                 >
                   <ShoppingBag className="w-4 h-4" />
@@ -493,7 +496,7 @@ export const HomePage: React.FC = () => {
                     addToCart('hc-honeycomb-frypan', undefined, 1, false);
                     navigate('/checkout');
                   }}
-                  className="py-4 px-8 rounded-full border-2 text-sm font-semibold transition"
+                  className="hc-btn-secondary w-full"
                   style={{ borderColor: colors.primary, color: colors.primary }}
                 >
                   Buy it now
@@ -506,19 +509,19 @@ export const HomePage: React.FC = () => {
 
       {/* 9. COLLAGE SECTION */}
       <EditableBlock id="collage" label="3-Layer Clad Collage & Photos" isHidden={!sections.collage.enabled}>
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 lg:py-16">
-          <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start mb-10">
-            <div className="lg:col-span-5 space-y-4">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-neutral-500">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12">
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start mb-6 sm:mb-8">
+            <div className="lg:col-span-5 space-y-3 sm:space-y-4">
+              <span className="inline-block text-xs font-bold tracking-wider text-[#525252]">
                 3-Layer Clad Engineering
               </span>
-              <h2 className="text-3xl sm:text-5xl font-bold leading-tight">
+              <h2 className="text-3xl sm:text-5xl font-bold leading-tight text-[#171717]">
                 {sections.collage.title}
               </h2>
               <div className="pt-1">
                 <Link
                   to="/collections/honeycomb"
-                  className="inline-block px-6 py-3 rounded-full text-white text-xs sm:text-sm font-semibold hover:opacity-90 transition"
+                  className="hc-btn-primary"
                   style={{ backgroundColor: colors.primary }}
                 >
                   Explore 3-Layer Cookware
@@ -540,7 +543,7 @@ export const HomePage: React.FC = () => {
                   <span className="w-8 h-8 rounded-full bg-[#171717] text-white text-xs font-bold flex items-center justify-center shrink-0">
                     {layer.num}
                   </span>
-                  <div className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+                  <div className="text-sm sm:text-base text-[#525252] leading-relaxed">
                     <strong className="text-[#171717]">{layer.label}:</strong> {layer.text}
                   </div>
                 </div>
@@ -602,8 +605,8 @@ export const HomePage: React.FC = () => {
 
       {/* 10. COUNTDOWN TIMER BANNER */}
       <EditableBlock id="countdown" label="Flash Sale Countdown Banner" isHidden={!sections.countdown.enabled}>
-        <section className="px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-          <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[320px] sm:min-h-[480px] flex items-center justify-center text-center text-white">
+        <section className="px-3 sm:px-6 lg:px-8 py-3 sm:py-5">
+          <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[300px] sm:min-h-[420px] flex items-center justify-center text-center text-white">
             <img
               src={sections.countdown.image}
               alt={sections.countdown.title}
@@ -611,7 +614,7 @@ export const HomePage: React.FC = () => {
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover opacity-35"
             />
-            <div className="relative z-10 px-5 py-10 sm:px-6 sm:py-12 space-y-5 sm:space-y-6 max-w-2xl">
+            <div className="relative z-10 px-5 py-8 sm:px-6 sm:py-10 space-y-5 max-w-2xl">
               <h2 className="text-xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
                 {sections.countdown.title}
               </h2>
@@ -624,10 +627,13 @@ export const HomePage: React.FC = () => {
                   { val: String(secs).padStart(2, '0'), lbl: 'Secs' },
                 ].map((u) => (
                   <div key={u.lbl} className="min-w-[52px] sm:min-w-[60px]">
-                    <div className="text-2xl sm:text-5xl font-extrabold text-[#FCD34D] tabular-nums">
+                    <div
+                      className="text-2xl sm:text-5xl font-extrabold tabular-nums"
+                      style={{ color: colors.topbarHighlight }}
+                    >
                       {u.val}
                     </div>
-                    <div className="text-[10px] sm:text-xs uppercase tracking-widest text-white/75 mt-1">
+                    <div className="text-xs uppercase tracking-widest text-white/80 mt-1">
                       {u.lbl}
                     </div>
                   </div>
@@ -637,7 +643,7 @@ export const HomePage: React.FC = () => {
               <div>
                 <Link
                   to={sections.countdown.ctaLink || '/shop'}
-                  className="inline-block px-8 py-3.5 rounded-full bg-white text-[#171717] text-sm font-semibold hover:bg-neutral-200 transition"
+                  className="hc-btn-light"
                 >
                   {sections.countdown.ctaText}
                 </Link>
@@ -649,17 +655,17 @@ export const HomePage: React.FC = () => {
 
       {/* 11. INNOVATION STORY */}
       <EditableBlock id="innovationStory" label="Innovation Story Section" isHidden={!sections.innovationStory.enabled}>
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center space-y-5">
-          <h2 className="text-2xl sm:text-4xl font-bold leading-tight">
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-center space-y-4">
+          <h2 className="text-2xl sm:text-4xl font-bold leading-tight text-[#171717]">
             {sections.innovationStory.title}
           </h2>
-          <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
             {sections.innovationStory.body}
           </p>
           <div className="pt-2">
             <Link
               to={sections.innovationStory.ctaLink || '/shop'}
-              className="inline-block px-8 py-3.5 rounded-full text-white text-sm font-semibold transition hover:opacity-90"
+              className="hc-btn-primary"
               style={{ backgroundColor: colors.primary }}
             >
               {sections.innovationStory.ctaText}
@@ -672,7 +678,7 @@ export const HomePage: React.FC = () => {
       <EditableBlock id="testimonials" label="Customer Testimonials Banner" isHidden={!sections.testimonials.enabled || !currentTestimonial}>
       {currentTestimonial && (
         <section className="px-3 sm:px-6 lg:px-8 py-4">
-          <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[320px] sm:min-h-[460px] flex items-center justify-center text-center text-white">
+          <div className="max-w-[1440px] mx-auto relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#171717] min-h-[300px] sm:min-h-[420px] flex items-center justify-center text-center text-white">
             <img
               src={sections.testimonials.backgroundImage}
               alt="Customer Testimonials"
@@ -680,10 +686,10 @@ export const HomePage: React.FC = () => {
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover opacity-30"
             />
-            <div className="relative z-10 px-5 py-10 sm:px-6 sm:py-12 max-w-3xl space-y-4 sm:space-y-6">
+            <div className="relative z-10 px-5 py-8 sm:px-6 sm:py-10 max-w-3xl space-y-4 sm:space-y-5">
               <div className="flex justify-center gap-1">
                 {Array.from({ length: currentTestimonial.rating }).map((_, i) => (
-                  <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-[#FCD34D] text-[#FCD34D]" />
+                  <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-[#F59E0B] text-[#F59E0B]" />
                 ))}
               </div>
               <blockquote className="text-base sm:text-3xl font-medium leading-snug">
@@ -692,19 +698,23 @@ export const HomePage: React.FC = () => {
               <p className="text-sm font-semibold text-white/80">— {currentTestimonial.name}</p>
 
               {testimonialsList.length > 1 && (
-                <div className="flex items-center justify-center gap-2 pt-2">
+                <div className="flex items-center justify-center gap-1 pt-2">
                   {testimonialsList.map((t, i) => (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => setTestimonialIdx(i)}
                       aria-label={`Testimonial ${i + 1}`}
-                      className={`h-2 rounded-full transition-all ${
-                        activeTestimonialIdx % testimonialsList.length === i
-                          ? 'w-7 bg-white'
-                          : 'w-2 bg-white/40'
-                      }`}
-                    />
+                      className="min-w-7 min-h-7 p-2 flex items-center justify-center rounded-full"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all ${
+                          activeTestimonialIdx % testimonialsList.length === i
+                            ? 'w-7 bg-white'
+                            : 'w-2 bg-white/50'
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
               )}
@@ -716,15 +726,15 @@ export const HomePage: React.FC = () => {
 
       {/* 13. LEGACY STORY */}
       <EditableBlock id="legacyStory" label="Chef / Brand Legacy Story" isHidden={!sections.legacyStory.enabled}>
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center space-y-5">
-          <h2 className="text-2xl sm:text-4xl font-bold">{sections.legacyStory.title}</h2>
-          <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-center space-y-4">
+          <h2 className="text-2xl sm:text-4xl font-bold text-[#171717]">{sections.legacyStory.title}</h2>
+          <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
             {sections.legacyStory.body}
           </p>
           <div className="pt-2">
             <Link
               to={sections.legacyStory.ctaLink || '/about'}
-              className="inline-block px-8 py-3.5 rounded-full text-white text-sm font-semibold transition hover:opacity-90"
+              className="hc-btn-primary"
               style={{ backgroundColor: colors.primary }}
             >
               {sections.legacyStory.ctaText}
@@ -735,9 +745,9 @@ export const HomePage: React.FC = () => {
 
       {/* 14. NEWSLETTER */}
       <EditableBlock id="newsletter" label="Newsletter Signup Box" isHidden={!sections.newsletter.enabled}>
-        <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-16 text-center space-y-5">
-          <h2 className="text-2xl sm:text-4xl font-bold">{sections.newsletter.title}</h2>
-          <p className="text-sm text-neutral-500">{sections.newsletter.subtitle}</p>
+        <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-2 pb-10 sm:pb-12 text-center space-y-4">
+          <h2 className="text-2xl sm:text-4xl font-bold text-[#171717]">{sections.newsletter.title}</h2>
+          <p className="text-sm sm:text-base text-[#525252]">{sections.newsletter.subtitle}</p>
           {newsletterDone ? (
             <div className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">
               <CheckCircle2 className="w-4 h-4" />
@@ -760,11 +770,11 @@ export const HomePage: React.FC = () => {
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="flex-1 px-5 py-3.5 rounded-full border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
+                className="flex-1 px-5 py-3 rounded-full border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
               />
               <button
                 type="submit"
-                className="px-7 py-3.5 rounded-full text-white text-sm font-semibold transition hover:opacity-90"
+                className="hc-btn-primary"
                 style={{ backgroundColor: colors.primary }}
               >
                 Subscribe

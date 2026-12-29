@@ -27,18 +27,18 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     enabled: true,
     slides: [
       {
-        text: 'FESTIVE SALE LIVE',
-        highlight: '🔥 BUY 2 GET 1 FREE! 🔥',
+        text: 'Festive Sale:',
+        highlight: 'Buy 2, get 1 free',
         to: '/collections/super-combos',
       },
       {
-        text: 'FREE EXPRESS SHIPPING ACROSS INDIA',
-        highlight: 'Use Code: HOMECORE15 for Extra 15% OFF',
+        text: 'Free express shipping across India',
+        highlight: 'Use HOMECORE15 for Extra 15% Off',
         to: '/shop',
       },
       {
-        text: '5 TO 10 YEAR WARRANTY',
-        highlight: '100% PFOA-Free Triply & Honey Comb',
+        text: '5 to 10-Year Warranty',
+        highlight: '100% PFOA-free Tri-Ply & Honeycomb',
         to: '/collections/honeycomb',
       },
     ],
@@ -48,7 +48,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     slides: [
       {
         id: 'slide-1',
-        eyebrow: 'NEW LAUNCH · ZERO OIL SERIES',
+        eyebrow: 'New Launch · Zero-Oil Series',
         title: 'Triply Honey Comb Cookware',
         subtitle: 'Stainless steel strength meets effortless zero-oil non-stick cooking.',
         cta: 'Shop Best Sellers',
@@ -57,7 +57,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       },
       {
         id: 'slide-2',
-        eyebrow: 'FESTIVE SALE LIVE · SAVE UPTO 60%',
+        eyebrow: 'Festive Sale · Save Up to 60%',
         title: 'Must-Have Combos For Every Home',
         subtitle: 'Upgrade your kitchen with 3-Pc & 5-Pc Triply Honey Comb Sets.',
         cta: 'Shop Super Saver Combos',
@@ -66,7 +66,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       },
       {
         id: 'slide-3',
-        eyebrow: '100% PFOA & PTFE FREE',
+        eyebrow: '100% PFOA & PTFE-Free',
         title: 'Healthy Cooking Starts Here',
         subtitle: 'Laser-etched 18/8 surgical stainless steel · Works on Gas & Induction.',
         cta: 'Explore All Cookware',
@@ -78,11 +78,11 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   sections: {
     bestSellers: {
       enabled: true,
-      title: 'Exclusive Range of Best Sellers',
+      title: 'Our Best Sellers',
     },
     showcaseBanner: {
       enabled: true,
-      eyebrow: 'Zero Oil Cooking Experience',
+      eyebrow: 'Zero-Oil Cooking Experience',
       title: 'Pure Taste. Effortless Release.',
       ctaText: 'Explore Honey Comb',
       ctaLink: '/collections/honeycomb',
@@ -94,17 +94,17 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     },
     combosRange: {
       enabled: true,
-      subtitle: 'Must have combo for every home',
-      title: 'SAVE UPTO 60%',
+      subtitle: 'Must-have combo for every home',
+      title: 'SAVE UP TO 60%',
     },
     comparison: {
       enabled: true,
-      subtitle: 'Made in India, Made for world',
-      title: "INDIA'S LEADING HONEY COMB STAINLESS STEEL COOKWARE BRAND",
+      subtitle: 'Made in India, Made for the world',
+      title: "India's Leading Honeycomb Stainless Steel Cookware Brand",
       leftLabel: 'Triply Stainless Steel',
-      leftImage: '/images/prod-sauce-pan.webp',
+      leftImage: '/images/compare-triply-frypan.jpg',
       rightLabel: 'HexaPro Honey Comb',
-      rightImage: '/images/prod-honeycomb-kadai.webp',
+      rightImage: '/images/prod-honeycomb-frypan.webp',
     },
     marquee: {
       enabled: true,
@@ -121,24 +121,24 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     },
     collage: {
       enabled: true,
-      title: 'Recommended By Top Chef of INDIA',
+      title: 'Recommended by Top Chefs of India',
       layer1:
         'Made from food-grade 18/8 stainless steel, ensuring a rust-free and healthy cooking surface.',
       layer2:
-        'An encapsulated aluminum core that provides consistent heat distribution, reducing cooking time and preventing food from burning.',
+        'Built with an encapsulated aluminum core that provides consistent heat distribution, reducing cooking time and preventing food from burning.',
       layer3:
         'Crafted from AISI 430 magnetic stainless steel, making the cookware compatible with induction cooktops.',
       card1Title: 'Zero Oil Cooking',
       card1Image: '/images/hero-zero-oil.webp',
       card2Image: '/images/prod-honeycomb-kadai.webp',
-      card3Title: "Well Day Spend with HOMICORES's TRIPLY",
+      card3Title: 'A day well spent with HOMICORES Triply',
       card3Image: '/images/hero-cookware.webp',
       card4Image: '/images/prod-pressure-cooker.webp',
     },
     countdown: {
       enabled: true,
-      title: 'BUY ANY PRODUCT & GET WOODEN SPATULA FREE',
-      ctaText: 'Discover sales',
+      title: 'BUY ANY PRODUCT & GET A FREE WOODEN SPATULA',
+      ctaText: 'Shop the sale',
       ctaLink: '/shop',
       image: '/images/prod-combo-set.webp',
       durationHours: 86,
@@ -147,7 +147,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       enabled: true,
       title: 'For decades the cookware industry lacked innovation. HOMICORES changed all that.',
       body: "That's why we decided to reinvent premium cookware. HOMICORES's Honey Comb cookware brings together the performance of stainless steel, the durability and the convenience of nonstick. The result is cookware that performs to Michelin chef standards, with the cleanup convenience you need at home. Now you can unleash your potential in the kitchen without limits.",
-      ctaText: 'Explore Now',
+      ctaText: 'Shop Cookware',
       ctaLink: '/shop',
     },
     testimonials: {
@@ -157,7 +157,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     },
     legacyStory: {
       enabled: true,
-      title: "More Than Just Cookware - It's Legacy",
+      title: 'More Than Just Cookware: Our Legacy',
       body: "With decades of expertise fueling our passion, we're not just providing kitchenware, we're sharing a legacy. From our robust R&D team to our enviable laboratory and expansive sales support, we're a family dedicated to uplifting your culinary journey.",
       ctaText: 'Our Story',
       ctaLink: '/about',

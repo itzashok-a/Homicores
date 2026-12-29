@@ -78,9 +78,9 @@ export const Navbar: React.FC = () => {
           <BrandLogo />
         </div>
 
-        {/* Center Desktop Navigation matching Zoraware menu items */}
-        <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
-          {/* Shop dropdown */}
+        {/* Center Desktop Navigation: consolidated Shop (with Categories & Honeycomb vs. Tri-Ply), Collection & Combos */}
+        <nav className="hidden lg:flex items-center gap-7">
+          {/* Consolidated Shop dropdown */}
           <div
             className="relative"
             onMouseEnter={() => {
@@ -90,82 +90,73 @@ export const Navbar: React.FC = () => {
           >
             <Link
               to="/shop"
-              className="inline-flex items-center gap-1 text-[14px] font-medium text-[#171717] hover:text-neutral-500 py-3"
+              className="inline-flex items-center gap-1 text-[14px] font-medium text-[#171717] hover:text-[#525252] py-3"
             >
               <span>Shop</span>
               <ChevronDown className="w-3.5 h-3.5" />
             </Link>
             {openMenu === 'shop' && (
-              <div className="absolute left-0 top-full w-64 bg-white rounded-2xl shadow-xl border border-neutral-200 p-3 space-y-1">
-                {categories.map((cat) => (
+              <div className="absolute left-0 top-full w-[560px] bg-white rounded-2xl shadow-xl border border-neutral-200 p-4 space-y-3">
+                <div className="flex items-center justify-between px-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+                    Shop by Category
+                  </p>
                   <Link
-                    key={cat.slug}
-                    to={`/shop?category=${cat.slug}`}
+                    to="/shop"
                     onClick={() => setOpenMenu(null)}
-                    className="block px-3.5 py-2 rounded-xl text-sm font-medium text-[#171717] hover:bg-neutral-100 transition"
+                    className="text-xs font-semibold text-[#171717] underline underline-offset-4 hover:opacity-75"
                   >
-                    {cat.name}
+                    All Cookware
                   </Link>
-                ))}
-                <Link
-                  to="/shop"
-                  onClick={() => setOpenMenu(null)}
-                  className="block px-3.5 py-2 rounded-xl text-sm font-semibold text-[#171717] hover:bg-neutral-100 transition border-t border-neutral-100 mt-1 pt-2.5"
-                >
-                  All Cookware
-                </Link>
-              </div>
-            )}
-          </div>
+                </div>
 
-          {/* Shop By Category dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => {
-              if (!isVisualEditing) setOpenMenu('category');
-            }}
-            onMouseLeave={() => setOpenMenu(null)}
-          >
-            <Link
-              to="/shop"
-              className="inline-flex items-center gap-1 text-[14px] font-medium text-[#171717] hover:text-neutral-500 py-3"
-            >
-              <span>Shop By Category</span>
-              <ChevronDown className="w-3.5 h-3.5" />
-            </Link>
-            {openMenu === 'category' && (
-              <div className="absolute left-1/2 -translate-x-1/2 top-full w-[540px] bg-white rounded-2xl shadow-xl border border-neutral-200 p-4 grid grid-cols-2 gap-2.5">
                 {categories.length === 0 ? (
-                  <div className="col-span-2 text-center py-6 text-xs text-neutral-500">
+                  <div className="text-center py-6 text-xs text-[#525252]">
                     No categories configured yet.
                   </div>
                 ) : (
-                  categories.map((cat) => (
-                    <Link
-                      key={cat.slug}
-                      to={`/shop?category=${cat.slug}`}
-                      onClick={() => setOpenMenu(null)}
-                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 transition"
-                    >
-                      <img
-                        src={cat.image || '/images/prod-honeycomb-kadai.webp'}
-                        alt={cat.name}
-                        className="w-11 h-11 rounded-lg object-cover bg-[#FAFAFA]"
-                      />
-                      <div>
-                        <div className="text-sm font-semibold text-[#171717]">{cat.name}</div>
-                        <div className="text-xs text-neutral-500">{cat.itemCountLabel}</div>
-                      </div>
-                    </Link>
-                  ))
+                  <div className="grid grid-cols-2 gap-2">
+                    {categories.map((cat) => (
+                      <Link
+                        key={cat.slug}
+                        to={`/shop?category=${cat.slug}`}
+                        onClick={() => setOpenMenu(null)}
+                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 transition"
+                      >
+                        <img
+                          src={cat.image || '/images/prod-honeycomb-kadai.webp'}
+                          alt={cat.name}
+                          className="w-11 h-11 rounded-lg object-cover bg-[#FAFAFA]"
+                        />
+                        <div>
+                          <div className="text-sm font-semibold text-[#171717]">{cat.name}</div>
+                          <div className="text-xs text-[#525252]">{cat.itemCountLabel}</div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
                 )}
+
+                <div className="pt-3 border-t border-neutral-200 flex items-center justify-between gap-3 px-2">
+                  <Link
+                    to="/collections/honeycomb"
+                    onClick={() => setOpenMenu(null)}
+                    className="flex-1 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FAFAFA] hover:bg-neutral-100 transition border border-neutral-200"
+                  >
+                    <div>
+                      <span className="text-sm font-semibold text-[#171717] block">
+                        Honeycomb vs. Tri-Ply
+                      </span>
+                      <span className="text-xs text-[#525252]">
+                        Compare cooking finishes &amp; 3-layer construction
+                      </span>
+                    </div>
+                    <span className="text-xs font-semibold text-[#E11D48] shrink-0">Compare →</span>
+                  </Link>
+                </div>
               </div>
             )}
           </div>
-
-          <NavLink to="/collections/honeycomb" className={linkStyle}>
-            Honey Comb Vs Triply SS
-          </NavLink>
 
           {/* Collection dropdown */}
           <div
@@ -177,7 +168,7 @@ export const Navbar: React.FC = () => {
           >
             <Link
               to="/collections/triply"
-              className="inline-flex items-center gap-1 text-[14px] font-medium text-[#171717] hover:text-neutral-500 py-3"
+              className="inline-flex items-center gap-1 text-[14px] font-medium text-[#171717] hover:text-[#525252] py-3"
             >
               <span>Collection</span>
               <ChevronDown className="w-3.5 h-3.5" />
@@ -192,7 +183,7 @@ export const Navbar: React.FC = () => {
                     className="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 transition"
                   >
                     <span className="text-sm font-medium text-[#171717]">{col.title}</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E11D48] text-white">
+                    <span className="text-xs font-semibold text-[#E11D48] shrink-0">
                       {col.badge}
                     </span>
                   </Link>
@@ -206,20 +197,21 @@ export const Navbar: React.FC = () => {
           </NavLink>
         </nav>
 
-        {/* Right Icons */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        {/* Right Icons: consistent icon-only utility navigation */}
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="p-2 sm:p-2.5 rounded-full hover:bg-neutral-100 text-[#171717] transition"
+            className="hc-btn-icon"
+            title="Search"
             aria-label="Search"
           >
-            <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+            <Search className="w-5 h-5" />
           </button>
 
           <Link
             to="/track-order"
-            className="hidden sm:inline-flex p-2.5 rounded-full hover:bg-neutral-100 text-[#171717] transition"
+            className="hidden sm:inline-flex hc-btn-icon"
             title="Track Order"
             aria-label="Track Order"
           >
@@ -228,7 +220,7 @@ export const Navbar: React.FC = () => {
 
           <Link
             to="/account"
-            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-full hover:bg-neutral-100 text-[#171717] transition text-xs font-semibold"
+            className="hc-btn-icon"
             aria-label={user ? 'My Account' : 'Login or Sign Up'}
             title={user ? `Account (${user.fullName})` : 'Sign In / Create Account'}
           >
@@ -239,21 +231,19 @@ export const Navbar: React.FC = () => {
                 className="w-5 h-5 rounded-full object-cover"
               />
             ) : (
-              <User className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+              <User className="w-5 h-5" />
             )}
-            <span className="hidden md:inline max-w-[90px] truncate">
-              {user ? user.fullName.split(' ')[0] : 'Login'}
-            </span>
           </Link>
 
           <Link
             to="/wishlist"
-            className="relative p-2 sm:p-2.5 rounded-full hover:bg-neutral-100 text-[#171717] transition"
+            className="hc-btn-icon"
+            title="Wishlist"
             aria-label="Wishlist"
           >
-            <Heart className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+            <Heart className="w-5 h-5" />
             {wishlist.length > 0 && (
-              <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-4 h-4 rounded-full bg-[#E11D48] text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#E11D48] text-white text-[10px] font-bold flex items-center justify-center">
                 {wishlist.length}
               </span>
             )}
@@ -262,11 +252,16 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-[#171717] text-white hover:bg-neutral-800 transition text-xs font-semibold"
+            className="hc-btn-icon"
+            title="Shopping Cart"
             aria-label="Cart"
           >
-            <ShoppingBag className="w-4 h-4" />
-            <span>{cartCount}</span>
+            <ShoppingBag className="w-5 h-5" />
+            {cartCount > 0 && (
+              <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-[#171717] text-white text-[10px] font-bold flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -290,7 +285,7 @@ export const Navbar: React.FC = () => {
               <div className="py-5 space-y-1.5">
                 {[
                   { label: 'Shop All Cookware', to: '/shop' },
-                  { label: 'Honey Comb Masterpiece', to: '/collections/honeycomb' },
+                  { label: 'Honeycomb vs. Tri-Ply', to: '/collections/honeycomb' },
                   { label: 'Exclusive Triply Steel', to: '/collections/triply' },
                   { label: 'Super Cuker™ Cookers', to: '/collections/super-cuker' },
                   { label: 'Super Saver Combo', to: '/collections/super-combos' },

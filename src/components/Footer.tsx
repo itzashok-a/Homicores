@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="font-bold text-base text-[#171717]">{perk.title}</h3>
-                  <p className="text-sm text-neutral-500 mt-1">{perk.description}</p>
+                  <p className="text-sm text-[#525252] mt-1">{perk.description}</p>
                 </div>
               </div>
             );
@@ -41,14 +41,14 @@ export const Footer: React.FC = () => {
         className="text-white rounded-t-3xl pb-24 lg:pb-0"
         style={{ backgroundColor: siteConfig.colors.footerBg }}
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-16 pb-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
-          {/* Left Logo + Socials */}
-          <div className="lg:col-span-4 space-y-6">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-14 pb-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+          {/* Left Logo + Socials (plain text links, balanced visual hierarchy) */}
+          <div className="lg:col-span-3 space-y-5">
             <BrandLogo light />
-            <p className="text-sm text-white/65 max-w-xs leading-relaxed">
+            <p className="text-sm text-white/80 max-w-xs leading-relaxed">
               {siteConfig.footer.description}
             </p>
-            <div className="flex flex-wrap gap-3 text-xs font-semibold text-white/80">
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/80">
               {(
                 [
                   ['Facebook', siteConfig.footer.socials.facebook],
@@ -62,7 +62,7 @@ export const Footer: React.FC = () => {
                   href={href || '#'}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-1.5 rounded-full bg-white/8 hover:bg-white/20 transition"
+                  className="hover:text-white transition"
                 >
                   {label}
                 </a>
@@ -70,23 +70,18 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick links */}
-          <div className="lg:col-span-2 space-y-4">
+          {/* Quick links (vertical list with account & comparison links) */}
+          <div className="lg:col-span-2 space-y-3.5">
             <h4 className="text-sm font-bold text-white">Quick links</h4>
-            <ul className="space-y-2.5 text-sm text-white/70">
+            <ul className="space-y-2.5 text-sm text-white/80">
               <li>
                 <Link to="/shop" className="hover:text-white transition">
-                  Shop
-                </Link>
-              </li>
-              <li>
-                <Link to="/shop" className="hover:text-white transition">
-                  Shop By Category
+                  Shop All Cookware
                 </Link>
               </li>
               <li>
                 <Link to="/collections/honeycomb" className="hover:text-white transition">
-                  Honey Comb Vs Triply SS
+                  Honeycomb vs. Tri-Ply
                 </Link>
               </li>
               <li>
@@ -102,10 +97,37 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
+          {/* Customer Account & Support (consistent vertical list, no underlines) */}
+          <div className="lg:col-span-2 space-y-3.5">
+            <h4 className="text-sm font-bold text-white">Customer Care</h4>
+            <ul className="space-y-2.5 text-sm text-white/80">
+              <li>
+                <Link to="/account" className="hover:text-white transition">
+                  {user ? 'My Account' : 'Customer Login'}
+                </Link>
+              </li>
+              <li>
+                <Link to="/track-order" className="hover:text-white transition">
+                  Track Order
+                </Link>
+              </li>
+              <li>
+                <Link to="/warranty" className="hover:text-white transition">
+                  Warranty Claim
+                </Link>
+              </li>
+              <li>
+                <Link to="/corporate-gifting" className="hover:text-white transition">
+                  Corporate Gifting
+                </Link>
+              </li>
+            </ul>
+          </div>
+
           {/* Policies */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3.5">
             <h4 className="text-sm font-bold text-white">Policies</h4>
-            <ul className="space-y-2.5 text-sm text-white/70">
+            <ul className="space-y-2.5 text-sm text-white/80">
               <li>
                 <Link to="/policies/terms" className="hover:text-white transition">
                   Terms of use
@@ -134,8 +156,8 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Stay In Touch */}
-          <div className="lg:col-span-4 space-y-3 text-sm text-white/75">
+          {/* Stay In Touch (contact information only) */}
+          <div className="lg:col-span-3 space-y-2.5 text-sm text-white/80">
             <h4 className="text-sm font-bold text-white">Stay In Touch</h4>
             <p>
               <strong className="text-white">Registered Address:</strong> {siteConfig.brand.address}
@@ -150,26 +172,12 @@ export const Footer: React.FC = () => {
             <p>
               <strong className="text-white">Email:</strong> {siteConfig.brand.email}
             </p>
-            <div className="pt-2 flex flex-wrap gap-3 text-xs">
-              <Link to="/account" className="underline hover:text-white">
-                {user ? 'My Account' : 'Customer Login'}
-              </Link>
-              <Link to="/track-order" className="underline hover:text-white">
-                Track Order
-              </Link>
-              <Link to="/warranty" className="underline hover:text-white">
-                Warranty Claim
-              </Link>
-              <Link to="/corporate-gifting" className="underline hover:text-white">
-                Corporate Gifting
-              </Link>
-            </div>
           </div>
         </div>
 
         {/* Footer Copyright */}
         <div className="border-t border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/80">
             <p>
               © {CURRENT_YEAR} {siteConfig.footer.copyrightText}
             </p>

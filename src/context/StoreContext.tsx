@@ -122,8 +122,117 @@ function safeLoad<T>(key: string, fallback: T): T {
   }
 }
 
-function mergeSiteConfig(saved: Partial<SiteConfig>): SiteConfig {
+function upgradeLegacySiteConfig(cfg: SiteConfig): SiteConfig {
+  const sec = cfg.sections;
+  const annSlides = cfg.announcement.slides.map((s) => {
+    if (s.text === 'FESTIVE SALE LIVE' && s.highlight.includes('BUY 2 GET 1 FREE')) {
+      return { ...s, text: 'Festive Sale:', highlight: 'Buy 2, get 1 free' };
+    }
+    if (s.text === 'FREE EXPRESS SHIPPING ACROSS INDIA') {
+      return { ...s, text: 'Free express shipping across India', highlight: 'Use HOMECORE15 for Extra 15% Off' };
+    }
+    if (s.text === '5 TO 10 YEAR WARRANTY') {
+      return { ...s, text: '5 to 10-Year Warranty', highlight: '100% PFOA-free Tri-Ply & Honeycomb' };
+    }
+    return s;
+  });
+
+  const heroSlides = cfg.hero.slides.map((s) => {
+    if (s.eyebrow === 'NEW LAUNCH · ZERO OIL SERIES') {
+      return { ...s, eyebrow: 'New Launch · Zero-Oil Series' };
+    }
+    if (s.eyebrow === 'FESTIVE SALE LIVE · SAVE UPTO 60%') {
+      return { ...s, eyebrow: 'Festive Sale · Save Up to 60%' };
+    }
+    return s;
+  });
+
+  const hasMismatchedComparison =
+    sec.comparison.leftImage === '/images/prod-sauce-pan.webp' &&
+    sec.comparison.rightImage === '/images/prod-honeycomb-kadai.webp';
+
   return {
+    ...cfg,
+    announcement: { ...cfg.announcement, slides: annSlides },
+    hero: { ...cfg.hero, slides: heroSlides },
+    sections: {
+      ...sec,
+      bestSellers: {
+        ...sec.bestSellers,
+        title:
+          sec.bestSellers.title === 'Exclusive Range of Best Sellers'
+            ? 'Our Best Sellers'
+            : sec.bestSellers.title,
+      },
+      combosRange: {
+        ...sec.combosRange,
+        subtitle:
+          sec.combosRange.subtitle === 'Must have combo for every home'
+            ? 'Must-have combo for every home'
+            : sec.combosRange.subtitle,
+        title: sec.combosRange.title === 'SAVE UPTO 60%' ? 'SAVE UP TO 60%' : sec.combosRange.title,
+      },
+      comparison: {
+        ...sec.comparison,
+        subtitle:
+          sec.comparison.subtitle === 'Made in India, Made for world'
+            ? 'Made in India, Made for the world'
+            : sec.comparison.subtitle,
+        title:
+          sec.comparison.title === "INDIA'S LEADING HONEY COMB STAINLESS STEEL COOKWARE BRAND"
+            ? "India's Leading Honeycomb Stainless Steel Cookware Brand"
+            : sec.comparison.title,
+        leftImage: hasMismatchedComparison
+          ? '/images/compare-triply-frypan.jpg'
+          : sec.comparison.leftImage,
+        rightImage: hasMismatchedComparison
+          ? '/images/prod-honeycomb-frypan.webp'
+          : sec.comparison.rightImage,
+      },
+      collage: {
+        ...sec.collage,
+        title:
+          sec.collage.title === 'Recommended By Top Chef of INDIA'
+            ? 'Recommended by Top Chefs of India'
+            : sec.collage.title,
+        layer2:
+          sec.collage.layer2 ===
+          'An encapsulated aluminum core that provides consistent heat distribution, reducing cooking time and preventing food from burning.'
+            ? 'Built with an encapsulated aluminum core that provides consistent heat distribution, reducing cooking time and preventing food from burning.'
+            : sec.collage.layer2,
+        card3Title:
+          sec.collage.card3Title === "Well Day Spend with HOMICORES's TRIPLY"
+            ? 'A day well spent with HOMICORES Triply'
+            : sec.collage.card3Title,
+      },
+      countdown: {
+        ...sec.countdown,
+        title:
+          sec.countdown.title === 'BUY ANY PRODUCT & GET WOODEN SPATULA FREE'
+            ? 'BUY ANY PRODUCT & GET A FREE WOODEN SPATULA'
+            : sec.countdown.title,
+        ctaText: sec.countdown.ctaText === 'Discover sales' ? 'Shop the sale' : sec.countdown.ctaText,
+      },
+      innovationStory: {
+        ...sec.innovationStory,
+        ctaText:
+          sec.innovationStory.ctaText === 'Explore Now'
+            ? 'Shop Cookware'
+            : sec.innovationStory.ctaText,
+      },
+      legacyStory: {
+        ...sec.legacyStory,
+        title:
+          sec.legacyStory.title === "More Than Just Cookware - It's Legacy"
+            ? 'More Than Just Cookware: Our Legacy'
+            : sec.legacyStory.title,
+      },
+    },
+  };
+}
+
+function mergeSiteConfig(saved: Partial<SiteConfig>): SiteConfig {
+  const merged: SiteConfig = {
     ...DEFAULT_SITE_CONFIG,
     ...saved,
     brand: { ...DEFAULT_SITE_CONFIG.brand, ...(saved.brand || {}) },
@@ -136,6 +245,7 @@ function mergeSiteConfig(saved: Partial<SiteConfig>): SiteConfig {
       ? saved.categories
       : DEFAULT_SITE_CONFIG.categories,
   };
+  return upgradeLegacySiteConfig(merged);
 }
 
 function toCategorySlug(raw: string): string {
