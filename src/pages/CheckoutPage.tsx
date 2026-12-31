@@ -38,6 +38,12 @@ interface RazorpayOptions {
   };
   notes?: Record<string, string>;
   theme?: { color: string };
+  config?: {
+    display?: {
+      hide?: Array<{ method: string }>;
+      preferences?: { show_default_blocks?: boolean };
+    };
+  };
   handler: (res: RazorpaySuccessResponse) => void;
   modal?: { ondismiss?: () => void };
 }
@@ -370,6 +376,12 @@ export const CheckoutPage: React.FC = () => {
         theme: {
           color: siteConfig.colors.primary || '#171717',
         },
+        config: {
+          display: {
+            hide: [{ method: 'emi' }],
+            preferences: { show_default_blocks: true },
+          },
+        },
         handler: async (rzpResp) => {
           try {
             setPaying(true);
@@ -563,11 +575,6 @@ export const CheckoutPage: React.FC = () => {
                   label: 'Razorpay Online (UPI / Card / NetBanking)',
                   sub: 'GPay, PhonePe, Paytm, Visa/Mastercard/RuPay, NetBanking & Wallets',
                   icon: Smartphone,
-                },
-                {
-                  label: 'Razorpay No-Cost EMI / Cards',
-                  sub: 'Credit & Debit Card EMI options available via Razorpay Checkout',
-                  icon: CreditCard,
                 },
                 {
                   label: 'Cash on Delivery (COD)',

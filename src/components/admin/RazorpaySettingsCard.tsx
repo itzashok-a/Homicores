@@ -147,7 +147,7 @@ export const RazorpaySettingsCard: React.FC<RazorpaySettingsCardProps> = ({
           <div>
             <h2 className="font-bold text-lg">Razorpay Payment Gateway</h2>
             <p className="text-xs text-neutral-500 mt-0.5">
-              Connect Razorpay to accept UPI, Credit/Debit Cards, NetBanking &amp; EMI. Keys are
+              Connect Razorpay to accept UPI, Credit/Debit Cards &amp; NetBanking. Keys are
               verified directly with Razorpay and stored securely server-side.
             </p>
           </div>
