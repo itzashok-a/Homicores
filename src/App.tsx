@@ -76,6 +76,9 @@ const ToastBanner: React.FC = () => {
 
 const AppShell: React.FC = () => {
   const { siteConfig } = useStore();
+  const { pathname } = useLocation();
+  const isAdminPortal = pathname.startsWith('/hc-portal');
+
   return (
     <>
       <div
@@ -85,8 +88,8 @@ const AppShell: React.FC = () => {
           color: siteConfig.colors.primary,
         }}
       >
-        <AnnouncementBar />
-        <Navbar />
+        {!isAdminPortal && <AnnouncementBar />}
+        {!isAdminPortal && <Navbar />}
         <main className="flex-1">
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
@@ -113,7 +116,7 @@ const AppShell: React.FC = () => {
             </Suspense>
           </ErrorBoundary>
         </main>
-        <Footer />
+        {!isAdminPortal && <Footer />}
       </div>
       <CartDrawer />
       <SearchModal />

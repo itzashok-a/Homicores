@@ -1,32 +1,31 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Bell,
   CheckCircle2,
   Cloud,
   ExternalLink,
-  FileText,
-  IndianRupee,
+  Home,
   Layers,
-  LayoutDashboard,
   Lock,
   LogOut,
+  Menu,
   MessageSquare,
   Package,
   Paintbrush,
+  Pencil,
   Plus,
   RefreshCw,
   RotateCcw,
-  Search,
   Settings,
   ShoppingBag,
+  Store,
   Tag,
   Trash2,
-  Truck,
   Unlock,
   Upload,
-  Users,
+  UploadCloud,
   X,
-  Pencil,
 } from 'lucide-react';
 import { formatINR, getDiscountPercent } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
@@ -35,7 +34,10 @@ import { RazorpaySettingsCard } from '../components/admin/RazorpaySettingsCard';
 import { EmailSettingsCard } from '../components/admin/EmailSettingsCard';
 import { ShiprocketSettingsCard } from '../components/admin/ShiprocketSettingsCard';
 import { SettingsVaultSection, type VaultStatus } from '../components/admin/SettingsVaultSection';
-import { openOrderInvoice } from '../lib/invoicePrint';
+import { AdminHomeTab, type OrdersFilterPreset } from '../components/admin/AdminHomeTab';
+import { AdminOrdersTab } from '../components/admin/AdminOrdersTab';
+import { AdminInventoryTab } from '../components/admin/AdminInventoryTab';
+import { AdminCatalogUploadTab } from '../components/admin/AdminCatalogUploadTab';
 import { supabase } from '../lib/supabase';
 import { uploadStoreImage } from '../lib/storageUpload';
 import type {
@@ -43,21 +45,23 @@ import type {
   CategorySlug,
   CouponRule,
   MaterialType,
-  OrderRecord,
   Product,
 } from '../types/store';
 
 type AdminTab =
   | 'overview'
-  | 'customizer'
-  | 'products'
-  | 'categories'
   | 'orders'
+  | 'products'
+  | 'catalog-upload'
+  | 'categories'
+  | 'customizer'
   | 'coupons'
   | 'inquiries'
   | 'settings';
 
 const STUDIO_IMAGES = [
+  { label: 'Hero Cookware Set', url: '/images/hero-cookware.webp' },
+  { label: 'Zero-Oil Culinary', url: '/images/hero-zero-oil.webp' },
   { label: 'Honey Comb Kadai', url: '/images/prod-honeycomb-kadai.webp' },
   { label: 'Honey Comb Fry Pan', url: '/images/prod-honeycomb-frypan.webp' },
   { label: 'Roti & Dosa Tawa', url: '/images/prod-roti-tawa.webp' },
@@ -66,16 +70,6 @@ const STUDIO_IMAGES = [
   { label: 'Tasra & Tadka Duo', url: '/images/prod-tadka-tasra.webp' },
   { label: 'Biryani Casserole', url: '/images/prod-biryani-casserole.webp' },
   { label: 'Combo Master Set', url: '/images/prod-combo-set.webp' },
-  { label: 'Hero Cookware', url: '/images/hero-cookware.webp' },
-  { label: 'Zero-Oil Culinary', url: '/images/hero-zero-oil.webp' },
-];
-
-const ORDER_STATUSES: OrderRecord['status'][] = [
-  'Confirmed',
-  'Packed',
-  'Shipped',
-  'Out for Delivery',
-  'Delivered',
 ];
 
 export const AdminPage: React.FC = () => {
@@ -120,11 +114,11 @@ export const AdminPage: React.FC = () => {
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [ordersStatusTab, setOrdersStatusTab] = useState<OrdersFilterPreset>('Pending');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [vaultStatus, setVaultStatus] = useState<VaultStatus>('loading');
   const [vaultInitError, setVaultInitError] = useState<string | null>(null);
   const [settingsVaultToken, setSettingsVaultToken] = useState<string | null>(null);
-  const [productSearch, setProductSearch] = useState('');
-  const [orderSearch, setOrderSearch] = useState('');
 
   const fetchVaultStatus = useCallback(async () => {
     const { data, error } = await supabase.rpc('get_settings_lock_status');
@@ -218,31 +212,6 @@ export const AdminPage: React.FC = () => {
   const [pSpecs, setPSpecs] = useState('');
   const [pCareTips, setPCareTips] = useState('');
   const [uploadingSlot, setUploadingSlot] = useState<number | null>(null);
-  const [trackingDrafts, setTrackingDrafts] = useState<
-    Record<string, { courierName: string; trackingNumber: string; trackingUrl: string }>
-  >({});
-  const [dispatchingOrderId, setDispatchingOrderId] = useState<string | null>(null);
-
-  const handleManualPickup = async (orderId: string) => {
-    setDispatchingOrderId(orderId);
-    const res = await scheduleShiprocketPickup(orderId, true);
-    setDispatchingOrderId(null);
-    if (res.ok) {
-      setTrackingDrafts((prev) => {
-        if (!(orderId in prev)) return prev;
-        const copy = { ...prev };
-        delete copy[orderId];
-        return copy;
-      });
-    }
-  };
-
-  const getTrackingDraft = (o: OrderRecord) =>
-    trackingDrafts[o.id] || {
-      courierName: o.courierName || '',
-      trackingNumber: o.trackingNumber || '',
-      trackingUrl: o.trackingUrl || '',
-    };
 
   const handleUploadProductFiles = async (files: FileList | null, targetIdx?: number) => {
     if (!files || files.length === 0) return;
@@ -339,34 +308,8 @@ export const AdminPage: React.FC = () => {
     resetCategoryForm();
   };
 
-  const totalRevenue = useMemo(
-    () => orders.reduce((sum, o) => sum + o.total, 0),
-    [orders]
-  );
-  const avgOrderValue = orders.length > 0 ? Math.round(totalRevenue / orders.length) : 0;
   const openInquiries = inquiries.filter((i) => i.status === 'Open').length;
-
-  const filteredProducts = useMemo(() => {
-    const q = productSearch.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.categoryLabel.toLowerCase().includes(q) ||
-        p.variants[0]?.sku.toLowerCase().includes(q)
-    );
-  }, [products, productSearch]);
-
-  const filteredOrders = useMemo(() => {
-    const q = orderSearch.trim().toLowerCase();
-    if (!q) return orders;
-    return orders.filter(
-      (o) =>
-        o.id.toLowerCase().includes(q) ||
-        o.customer.fullName.toLowerCase().includes(q) ||
-        o.customer.city.toLowerCase().includes(q)
-    );
-  }, [orders, orderSearch]);
+  const pendingOrdersCount = orders.filter((o) => o.status === 'Confirmed').length;
 
   const customers = useMemo(() => {
     const map = new Map<
@@ -726,29 +669,219 @@ export const AdminPage: React.FC = () => {
           >
             {signingIn ? 'Signing in...' : 'Sign In'}
           </button>
+          <div className="text-center pt-1">
+            <Link to="/" className="text-xs font-semibold text-neutral-500 hover:text-[#171717] underline">
+              ← Back to {siteConfig.brand.name} Storefront
+            </Link>
+          </div>
         </form>
       </div>
     );
   }
 
+  const sidebarItems: Array<{
+    id: AdminTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+    badgeTone?: 'pink' | 'neutral';
+  }> = [
+    { id: 'overview', label: 'Home', icon: Home },
+    {
+      id: 'orders',
+      label: 'Orders',
+      icon: Package,
+      badge: pendingOrdersCount > 0 ? String(pendingOrdersCount) : undefined,
+      badgeTone: 'pink',
+    },
+    {
+      id: 'products',
+      label: 'Inventory',
+      icon: ShoppingBag,
+      badge: String(products.length),
+      badgeTone: 'neutral',
+    },
+    { id: 'catalog-upload', label: 'Catalog Uploads', icon: UploadCloud },
+    {
+      id: 'categories',
+      label: 'Categories',
+      icon: Layers,
+      badge: String(categories.length),
+      badgeTone: 'neutral',
+    },
+    { id: 'customizer', label: 'Visual Customizer', icon: Paintbrush },
+    { id: 'coupons', label: 'Coupons & Pricing', icon: Tag },
+    {
+      id: 'inquiries',
+      label: 'Tickets & Claims',
+      icon: MessageSquare,
+      badge: openInquiries > 0 ? String(openInquiries) : undefined,
+      badgeTone: 'pink',
+    },
+    { id: 'settings', label: 'Payments & Settings', icon: Settings },
+  ];
+
+  const tabHeadingMap: Record<AdminTab, string> = {
+    overview: 'Home',
+    orders: 'Manage Orders',
+    products: 'Inventory',
+    'catalog-upload': 'Catalog Uploads',
+    categories: 'Categories',
+    customizer: 'Visual Website Customizer',
+    coupons: 'Coupons & Pricing',
+    inquiries: 'Tickets & Customer Directory',
+    settings: 'Payments & Settings',
+  };
+
+  const SidebarContent = (
+    <div className="flex flex-col h-full bg-[#1C1B22] text-white select-none">
+      {/* Top Store Identity Header */}
+      <div className="px-4 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-8 h-8 rounded-full bg-white text-[#1C1B22] flex items-center justify-center shrink-0">
+            <Store className="w-4 h-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold tracking-wide uppercase truncate">
+              {siteConfig.brand.name}
+            </p>
+            <p className="text-[10px] text-white/60 truncate">Supplier Hub</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          className="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-white/75"
+          aria-label="Close sidebar"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Notices | Storefront Top Dual Bar (Meesho Style) */}
+      <div className="grid grid-cols-2 border-b border-white/10 text-[11px] font-semibold">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('inquiries');
+            setSidebarOpen(false);
+          }}
+          className="py-2.5 px-3 flex items-center justify-center gap-1.5 text-white/80 hover:bg-white/5 border-r border-white/10 transition"
+        >
+          <Bell className="w-3.5 h-3.5" />
+          <span>Notices{openInquiries > 0 ? ` (${openInquiries})` : ''}</span>
+        </button>
+        <Link
+          to="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="py-2.5 px-3 flex items-center justify-center gap-1.5 text-white/80 hover:bg-white/5 transition"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+          <span>Storefront</span>
+        </Link>
+      </div>
+
+      {/* Main Nav Links */}
+      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-1">
+        <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/40">
+          Manage Business
+        </p>
+
+        {sidebarItems.map((item) => {
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(item.id);
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition text-left ${
+                active
+                  ? 'bg-white/15 text-white'
+                  : 'text-white/75 hover:bg-white/8 hover:text-white'
+              }`}
+            >
+              <item.icon className="w-4 h-4 shrink-0" />
+              <span className="flex-1 truncate">{item.label}</span>
+              {item.badge && (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    item.badgeTone === 'pink'
+                      ? 'bg-[#E11D48] text-white'
+                      : 'bg-white/15 text-white/90'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+              {item.id === 'settings' && vaultStatus === 'locked' && (
+                <Lock className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+              )}
+              {item.id === 'settings' && vaultStatus === 'unlocked' && (
+                <Unlock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Bottom Hub Footer */}
+      <div className="p-3 border-t border-white/10 space-y-2.5 bg-[#15141A]">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          <span>Lock &amp; Sign Out</span>
+        </button>
+        <p className="text-[11px] font-bold tracking-tight text-center text-white/60">
+          {siteConfig.brand.name} <span className="font-normal">Supplier Hub</span>
+        </p>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-[82vh] bg-[#FAFAFA] text-[#171717]">
-      {/* Admin Subheader */}
-      <div className="bg-white border-b border-neutral-200">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div className="min-h-screen flex bg-[#F4F5F8] text-[#171717]">
+      {/* Desktop Sticky Dark Sidebar */}
+      <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-0 h-screen">
+        {SidebarContent}
+      </aside>
+
+      {/* Mobile Slide-Over Dark Sidebar */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
+          <div className="relative w-64 max-w-[85vw] h-full shadow-2xl">
+            {SidebarContent}
+          </div>
+        </div>
+      )}
+
+      {/* Right Workspace Column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top White Control Strip */}
+        <header className="bg-white border-b border-neutral-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-full bg-[#171717] text-white text-xs font-bold uppercase tracking-wider">
-              Admin
-            </span>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 rounded-lg border border-neutral-200 hover:bg-neutral-100"
+              aria-label="Open menu"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold leading-tight">
-                {siteConfig.brand.name} Store Control Center
+              <h1 className="text-base sm:text-lg font-bold text-[#171717]">
+                {tabHeadingMap[activeTab]}
               </h1>
-              <p className="text-xs text-neutral-500">
-                Manage products, live orders, discount coupons &amp; customer tickets
-              </p>
             </div>
           </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <span
               title={cloudError || 'Connected to Supabase Cloud'}
@@ -761,533 +894,104 @@ export const AdminPage: React.FC = () => {
               }`}
             >
               <Cloud className="w-3.5 h-3.5" />
-              <span>
+              <span className="hidden sm:inline">
                 {cloudStatus === 'error'
                   ? `Cloud Error: ${cloudError}`
                   : cloudStatus === 'syncing'
                   ? 'Syncing...'
                   : cloudLastSyncAt
-                  ? `Cloud Synced · ${cloudLastSyncAt}`
+                  ? `Synced · ${cloudLastSyncAt}`
                   : 'Cloud Connected'}
               </span>
             </span>
+
             <button
               type="button"
               onClick={() => void syncAllToCloud()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold transition"
-              title="Push current laptop products, coupons & customizer settings to Supabase Cloud"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#4338CA] hover:bg-[#3730A3] text-white text-xs font-semibold transition"
+              title="Sync current products, coupons & website config to Supabase"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${cloudStatus === 'syncing' ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${cloudStatus === 'syncing' ? 'animate-spin' : ''}`}
+              />
               <span>Sync to Cloud</span>
             </button>
+
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-neutral-300 text-xs font-semibold hover:bg-neutral-100 transition"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 text-xs font-semibold transition"
             >
-              <span>View Storefront</span>
+              <span>View Store</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold transition"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Lock</span>
-            </button>
           </div>
-        </div>
-      </div>
+        </header>
 
-      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 py-5 sm:py-8 grid lg:grid-cols-12 gap-5 lg:gap-8">
-        {/* Sidebar Navigation (horizontal bar in Visual Editor, sidebar on other tabs) */}
-        <aside className={activeTab === 'customizer' ? 'lg:col-span-12' : 'lg:col-span-3'}>
-          <nav
-            className={`bg-white rounded-2xl border border-neutral-200 p-2 sm:p-2.5 flex gap-1.5 overflow-x-auto no-scrollbar ${
-              activeTab === 'customizer'
-                ? 'flex-row items-center'
-                : 'lg:flex-col lg:gap-1 lg:sticky lg:top-24'
-            }`}
-          >
-            {[
-              { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-              { id: 'customizer', label: 'Visual Customizer', icon: Paintbrush },
-              { id: 'products', label: `Products (${products.length})`, icon: ShoppingBag },
-              { id: 'categories', label: `Categories (${categories.length})`, icon: Layers },
-              { id: 'orders', label: `Orders (${orders.length})`, icon: Package },
-              { id: 'coupons', label: `Coupons (${coupons.length})`, icon: Tag },
-              {
-                id: 'inquiries',
-                label: `Tickets (${openInquiries})`,
-                icon: MessageSquare,
-              },
-              { id: 'settings', label: 'Payments & Settings', icon: Settings },
-            ].map((item) => {
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id as AdminTab)}
-                  className={`shrink-0 flex items-center gap-2 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition text-left whitespace-nowrap ${
-                    activeTab === 'customizer' ? '' : 'lg:w-full'
-                  } ${
-                    active
-                      ? 'bg-[#171717] text-white'
-                      : 'text-neutral-700 hover:bg-neutral-100'
-                  }`}
-                >
-                  <item.icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                  {item.id === 'settings' && vaultStatus === 'locked' && (
-                    <Lock className="w-3.5 h-3.5 ml-auto text-rose-500 shrink-0" />
-                  )}
-                  {item.id === 'settings' && vaultStatus === 'unlocked' && (
-                    <Unlock className="w-3.5 h-3.5 ml-auto text-emerald-500 shrink-0" />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        {/* Main Panel */}
-        <div className={activeTab === 'customizer' ? 'lg:col-span-12 space-y-6' : 'lg:col-span-9 space-y-6'}>
-          {/* 1. OVERVIEW TAB */}
+        {/* Main Hub Content Body */}
+        <div className="p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-6">
+          {/* 1. HOME (MEESHO DASHBOARD) */}
           {activeTab === 'overview' && (
-            <>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  {
-                    label: 'Total Revenue',
-                    value: formatINR(totalRevenue),
-                    sub: `Avg order ${formatINR(avgOrderValue)}`,
-                    icon: IndianRupee,
-                  },
-                  {
-                    label: 'Total Orders',
-                    value: String(orders.length),
-                    sub: `${orders.filter((o) => o.status !== 'Delivered').length} active`,
-                    icon: Package,
-                  },
-                  {
-                    label: 'Active Products',
-                    value: String(products.length),
-                    sub: `${categories.length} categories`,
-                    icon: ShoppingBag,
-                  },
-                  {
-                    label: 'Open Inquiries',
-                    value: String(openInquiries),
-                    sub: `${customers.length} unique customers`,
-                    icon: Users,
-                  },
-                ].map((kpi) => (
-                  <div
-                    key={kpi.label}
-                    className="bg-white rounded-2xl border border-neutral-200 p-5 space-y-2"
-                  >
-                    <div className="flex items-center justify-between text-neutral-500">
-                      <span className="text-xs font-semibold">{kpi.label}</span>
-                      <kpi.icon className="w-4 h-4 text-[#E11D48]" />
-                    </div>
-                    <div className="text-xl sm:text-2xl font-bold">{kpi.value}</div>
-                    <p className="text-xs text-neutral-500">{kpi.sub}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 bg-white rounded-2xl border border-neutral-200 p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-bold text-base">Recent Orders</h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('orders')}
-                      className="text-xs font-semibold underline"
-                    >
-                      Manage all
-                    </button>
-                  </div>
-                  <div className="space-y-3">
-                    {orders.length === 0 ? (
-                      <p className="text-xs text-neutral-500 py-6 text-center">
-                        No orders placed yet. Real customer orders will appear here.
-                      </p>
-                    ) : (
-                      orders.slice(0, 4).map((o) => (
-                        <div
-                          key={o.id}
-                          className="p-3.5 rounded-xl bg-[#FAFAFA] border border-neutral-200/70 flex flex-wrap items-center justify-between gap-3"
-                        >
-                          <div>
-                            <p className="text-sm font-bold">{o.id}</p>
-                            <p className="text-xs text-neutral-500">
-                              {o.customer.fullName} · {o.customer.city} · {formatINR(o.total)}
-                            </p>
-                          </div>
-                          <select
-                            value={o.status}
-                            onChange={(e) =>
-                              updateOrderStatus(o.id, e.target.value as OrderRecord['status'])
-                            }
-                            className="text-xs font-semibold bg-white border border-neutral-300 rounded-full px-3 py-1.5"
-                          >
-                            {ORDER_STATUSES.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 bg-white rounded-2xl border border-neutral-200 p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-bold text-base">Recent Tickets &amp; Gifting</h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('inquiries')}
-                      className="text-xs font-semibold underline"
-                    >
-                      View all
-                    </button>
-                  </div>
-                  <div className="space-y-3">
-                    {inquiries.length === 0 ? (
-                      <p className="text-xs text-neutral-500 py-6 text-center">
-                        No support or gifting inquiries yet.
-                      </p>
-                    ) : (
-                      inquiries.slice(0, 3).map((inq) => (
-                        <div
-                          key={inq.id}
-                          className="p-3.5 rounded-xl bg-[#FAFAFA] border border-neutral-200/70 space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold">{inq.type}</span>
-                            <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                inq.status === 'Open'
-                                  ? 'bg-[#FFF1F2] text-[#E11D48]'
-                                  : 'bg-emerald-50 text-emerald-700'
-                              }`}
-                            >
-                              {inq.status}
-                            </span>
-                          </div>
-                          <p className="text-xs font-semibold">{inq.name}</p>
-                          <p className="text-xs text-neutral-500 line-clamp-2">{inq.message}</p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
-            </>
+            <AdminHomeTab
+              brandName={siteConfig.brand.name}
+              orders={orders}
+              products={products}
+              categories={categories}
+              inquiries={inquiries}
+              coupons={coupons}
+              vaultStatus={vaultStatus}
+              cloudStatus={cloudStatus}
+              onGoToOrders={(preset) => {
+                setOrdersStatusTab(preset);
+                setActiveTab('orders');
+              }}
+              onGoToTab={setActiveTab}
+              onSyncAll={() => void syncAllToCloud()}
+            />
           )}
 
-          {/* 1b. WEBSITE CUSTOMIZER (A-Z) */}
+          {/* 1b. VISUAL WEBSITE CUSTOMIZER */}
           {activeTab === 'customizer' && <SiteCustomizerTab />}
 
-          {/* 2. PRODUCTS TAB */}
+          {/* 2. INVENTORY / PRODUCTS */}
           {activeTab === 'products' && (
-            <div className="bg-white rounded-2xl border border-neutral-200 p-6 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="relative flex-1 max-w-sm">
-                  <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={productSearch}
-                    onChange={(e) => setProductSearch(e.target.value)}
-                    placeholder="Search cookware by name, SKU..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-full border border-neutral-300 text-xs focus:outline-none focus:border-[#171717]"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void seedMissingDemoProducts()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-[#171717] text-xs font-semibold transition"
-                    title="Ensure every category has realistic demo cookware products"
-                  >
-                    <Layers className="w-4 h-4" />
-                    <span>Fill All Categories (Demo Products)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={openNewProductModal}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold transition"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Add New Product</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
-                      <th className="py-3 pr-4">Product</th>
-                      <th className="py-3 px-3">Category</th>
-                      <th className="py-3 px-3">Material</th>
-                      <th className="py-3 px-3">Price / MRP</th>
-                      <th className="py-3 pl-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-200/70">
-                    {filteredProducts.map((p) => {
-                      const v = p.variants[0];
-                      return (
-                        <tr key={p.id} className="hover:bg-[#FAFAFA]">
-                          <td className="py-3.5 pr-4">
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={p.images[0]}
-                                alt={p.shortName}
-                                className="w-12 h-12 rounded-xl object-cover bg-[#FAFAFA] shrink-0"
-                              />
-                              <div>
-                                <p className="font-bold text-xs sm:text-sm line-clamp-1">
-                                  {p.shortName}
-                                </p>
-                                <p className="text-[11px] text-neutral-500">
-                                  SKU: {v?.sku} · {p.variants.length} variant(s)
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 text-xs font-medium">{p.categoryLabel}</td>
-                          <td className="py-3.5 px-3 text-xs text-neutral-600">{p.material}</td>
-                          <td className="py-3.5 px-3">
-                            <div className="text-xs font-bold text-[#E11D48]">
-                              {formatINR(v?.price || 0)}
-                            </div>
-                            <div className="text-[11px] text-neutral-400 line-through">
-                              {formatINR(v?.mrp || 0)}
-                            </div>
-                          </td>
-                          <td className="py-3.5 pl-3 text-right whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={() => openEditProductModal(p)}
-                              className="p-2 rounded-full hover:bg-neutral-200 text-neutral-700 mr-1"
-                              title="Edit product"
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteProduct(p.id)}
-                              className="p-2 rounded-full hover:bg-rose-100 text-[#E11D48]"
-                              title="Delete product"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <AdminInventoryTab
+              products={products}
+              categories={categories}
+              onOpenNewProduct={openNewProductModal}
+              onEditProduct={openEditProductModal}
+              onUpdateProduct={updateProduct}
+              onDeleteProduct={deleteProduct}
+              onSeedDemoProducts={seedMissingDemoProducts}
+            />
           )}
 
-          {/* 3. ORDERS TAB */}
+          {/* 2b. CATALOG UPLOADS */}
+          {activeTab === 'catalog-upload' && (
+            <AdminCatalogUploadTab
+              products={products}
+              categories={categories}
+              onOpenNewProduct={openNewProductModal}
+              onSeedDemoProducts={seedMissingDemoProducts}
+              onSyncAll={() => void syncAllToCloud()}
+              onOpenCategories={() => setActiveTab('categories')}
+              onOpenInventory={() => setActiveTab('products')}
+            />
+          )}
+
+          {/* 3. ORDERS */}
           {activeTab === 'orders' && (
-            <div className="bg-white rounded-2xl border border-neutral-200 p-6 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 className="font-bold text-base">Customer Orders ({orders.length})</h2>
-                <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={orderSearch}
-                    onChange={(e) => setOrderSearch(e.target.value)}
-                    placeholder="Search Order ID, customer, city..."
-                    className="w-full pl-10 pr-4 py-2 rounded-full border border-neutral-300 text-xs focus:outline-none focus:border-[#171717]"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {filteredOrders.length === 0 ? (
-                  <p className="text-sm text-neutral-500 py-8 text-center">
-                    No orders found. Completed checkouts will appear here automatically.
-                  </p>
-                ) : (
-                  filteredOrders.map((o) => (
-                  <div
-                    key={o.id}
-                    className="p-5 rounded-2xl border border-neutral-200 bg-[#FAFAFA] space-y-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-200">
-                      <div>
-                        <span className="text-sm font-extrabold">{o.id}</span>
-                        <span className="text-xs text-neutral-500 ml-3">{o.createdAt}</span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-[#E11D48]">
-                          {formatINR(o.total)}
-                        </span>
-                        {o.pickupStatus && (
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
-                              o.pickupStatus === 'Scheduled'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-amber-50 text-amber-800 border-amber-200'
-                            }`}
-                          >
-                            Pickup: {o.pickupStatus}
-                          </span>
-                        )}
-                        {o.labelUrl && (
-                          <a
-                            href={o.labelUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-neutral-300 bg-white hover:border-[#171717] text-xs font-semibold transition"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span>Shipping Label</span>
-                          </a>
-                        )}
-                        {o.pickupStatus !== 'Scheduled' && (
-                          <button
-                            type="button"
-                            disabled={dispatchingOrderId === o.id}
-                            onClick={() => void handleManualPickup(o.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold transition disabled:opacity-50"
-                            title="Send order to Shiprocket & schedule courier pickup"
-                          >
-                            <Truck className={`w-3.5 h-3.5 ${dispatchingOrderId === o.id ? 'animate-pulse' : ''}`} />
-                            <span>
-                              {dispatchingOrderId === o.id
-                                ? 'Booking...'
-                                : o.shiprocketShipmentId
-                                  ? 'Retry Pickup'
-                                  : 'Auto Pickup'}
-                            </span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => openOrderInvoice(o, siteConfig.brand)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-neutral-300 bg-white hover:border-[#171717] text-xs font-semibold transition"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>Invoice</span>
-                        </button>
-                        <select
-                          value={o.status}
-                          onChange={(e) =>
-                            updateOrderStatus(o.id, e.target.value as OrderRecord['status'])
-                          }
-                          className="text-xs font-bold bg-white border border-neutral-300 rounded-full px-3.5 py-1.5"
-                        >
-                          {ORDER_STATUSES.map((st) => (
-                            <option key={st} value={st}>
-                              {st}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-4 text-xs">
-                      <div className="space-y-1">
-                        <p className="font-bold text-neutral-800">
-                          {o.customer.fullName} ({o.customer.phone})
-                        </p>
-                        <p className="text-neutral-600">
-                          {o.customer.address}, {o.customer.city}, {o.customer.state} -{' '}
-                          {o.customer.pincode}
-                        </p>
-                        <p className="text-neutral-500">
-                          Payment: {o.paymentMethod}
-                          {o.couponCode ? ` · Coupon: ${o.couponCode}` : ''}
-                        </p>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        {o.items.map((it) => (
-                          <div key={it.productId + it.variantLabel} className="flex justify-between">
-                            <span className="truncate pr-2 font-medium">
-                              {it.name} ({it.variantLabel}) × {it.quantity}
-                            </span>
-                            <span className="font-bold shrink-0">
-                              {formatINR(it.price * it.quantity)}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Courier & AWB Tracking Editor */}
-                    <div className="pt-3 border-t border-neutral-200/80 grid sm:grid-cols-12 gap-2 items-center">
-                      <div className="sm:col-span-3 flex items-center gap-1.5 text-[11px] font-bold text-neutral-600">
-                        <Truck className="w-3.5 h-3.5 shrink-0 text-[#171717]" />
-                        <input
-                          type="text"
-                          value={getTrackingDraft(o).courierName}
-                          onChange={(e) =>
-                            setTrackingDrafts((prev) => ({
-                              ...prev,
-                              [o.id]: { ...getTrackingDraft(o), courierName: e.target.value },
-                            }))
-                          }
-                          placeholder="Courier (Delhivery...)"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-medium"
-                        />
-                      </div>
-                      <div className="sm:col-span-3">
-                        <input
-                          type="text"
-                          value={getTrackingDraft(o).trackingNumber}
-                          onChange={(e) =>
-                            setTrackingDrafts((prev) => ({
-                              ...prev,
-                              [o.id]: { ...getTrackingDraft(o), trackingNumber: e.target.value },
-                            }))
-                          }
-                          placeholder="AWB / Tracking No."
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-mono"
-                        />
-                      </div>
-                      <div className="sm:col-span-4">
-                        <input
-                          type="url"
-                          value={getTrackingDraft(o).trackingUrl}
-                          onChange={(e) =>
-                            setTrackingDrafts((prev) => ({
-                              ...prev,
-                              [o.id]: { ...getTrackingDraft(o), trackingUrl: e.target.value },
-                            }))
-                          }
-                          placeholder="Tracking link (https://...)"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs"
-                        />
-                      </div>
-                      <div className="sm:col-span-2 text-right">
-                        <button
-                          type="button"
-                          onClick={() => updateOrderTracking(o.id, getTrackingDraft(o))}
-                          className="w-full px-3 py-1.5 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-[11px] font-bold transition"
-                        >
-                          Save AWB
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))
-                )}
-              </div>
-            </div>
+            <AdminOrdersTab
+              orders={orders}
+              products={products}
+              brand={siteConfig.brand}
+              statusTab={ordersStatusTab}
+              setStatusTab={setOrdersStatusTab}
+              updateOrderStatus={updateOrderStatus}
+              updateOrderTracking={updateOrderTracking}
+              scheduleShiprocketPickup={scheduleShiprocketPickup}
+            />
           )}
 
           {/* 4. COUPONS TAB */}
