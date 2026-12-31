@@ -19,7 +19,6 @@ import {
   RotateCcw,
   Settings,
   ShoppingBag,
-  Store,
   Tag,
   Trash2,
   Unlock,
@@ -621,13 +620,18 @@ export const AdminPage: React.FC = () => {
           autoComplete="off"
           className="w-full max-w-md bg-white rounded-3xl border border-neutral-200 p-8 shadow-xl space-y-5"
         >
-          <div className="w-12 h-12 rounded-2xl bg-[#171717] text-white flex items-center justify-center">
-            <Lock className="w-5 h-5" />
+          <div className="flex items-center justify-between gap-3">
+            <img
+              src="/images/homicores-logo.webp"
+              alt={`${siteConfig.brand.name} logo`}
+              className="w-12 h-12 rounded-2xl object-cover shadow-md"
+            />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-neutral-600 bg-neutral-100 px-3 py-1 rounded-full">
+              <Lock className="w-3.5 h-3.5" />
+              Restricted Access
+            </span>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">
-              Restricted Access
-            </p>
             <h1 className="text-2xl font-bold mt-1">HOMICORES Portal Sign-In</h1>
             <p className="text-xs text-neutral-500 mt-1">
               Authorized administrators only. Unauthorized access attempts are rate-limited.
@@ -738,9 +742,11 @@ export const AdminPage: React.FC = () => {
       {/* Top Store Identity Header */}
       <div className="px-4 py-4 border-b border-white/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 rounded-full bg-white text-[#1C1B22] flex items-center justify-center shrink-0">
-            <Store className="w-4 h-4" />
-          </span>
+          <img
+            src="/images/homicores-logo.webp"
+            alt={`${siteConfig.brand.name} logo`}
+            className="w-8 h-8 rounded-lg object-cover shrink-0 ring-1 ring-white/20"
+          />
           <div className="min-w-0">
             <p className="text-xs font-extrabold tracking-wide uppercase truncate">
               {siteConfig.brand.name}

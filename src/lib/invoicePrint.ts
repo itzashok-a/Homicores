@@ -18,6 +18,7 @@ export function openOrderInvoice(order: OrderRecord, brand: SiteConfig['brand'])
   if (!win) return;
 
   const gstInclusive = Math.round(order.total - order.total / 1.12);
+  const logoUrl = `${window.location.origin}/images/homicores-logo.png`;
   const rowsHtml = order.items
     .map(
       (it, idx) => `
@@ -41,6 +42,8 @@ export function openOrderInvoice(order: OrderRecord, brand: SiteConfig['brand'])
     body { margin: 0; padding: 32px; color: #171717; background: #fff; }
     .box { max-width: 760px; margin: 0 auto; border: 1px solid #e5e5e5; border-radius: 16px; padding: 32px; }
     .top { display: flex; justify-content: space-between; gap: 20px; border-bottom: 1px solid #e5e5e5; padding-bottom: 20px; }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .brand-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
     .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
     .muted { color: #666; font-size: 12px; line-height: 1.5; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #171717; color: #fff; font-size: 11px; font-weight: 700; }
@@ -61,7 +64,10 @@ export function openOrderInvoice(order: OrderRecord, brand: SiteConfig['brand'])
   <div class="box">
     <div class="top">
       <div>
-        <div class="brand">${esc(brand.name)}</div>
+        <div class="brand-row">
+          <img class="brand-logo" src="${esc(logoUrl)}" alt="${esc(brand.name)}" />
+          <div class="brand">${esc(brand.name)}</div>
+        </div>
         <div class="muted">${esc(brand.legalName)}<br/>${esc(brand.address)}<br/>${esc(brand.supportPhone)} · ${esc(brand.email)}</div>
       </div>
       <div style="text-align:right">

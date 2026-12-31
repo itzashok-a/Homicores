@@ -20,24 +20,15 @@ export const BrandLogo: React.FC<{ light?: boolean }> = ({ light = false }) => {
   return (
     <Link to="/" className="inline-flex items-center gap-2.5 group">
       {siteConfig.brand.showLogoIcon && (
-        <span
-          className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-transform group-hover:scale-105 ${
-            light
-              ? 'bg-white text-[#171717] border-white'
-              : 'bg-[#171717] text-white border-[#171717]'
+        <img
+          src="/images/homicores-logo.webp"
+          alt={`${siteConfig.brand.name} logo`}
+          width={36}
+          height={36}
+          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover shrink-0 transition-transform group-hover:scale-105 ${
+            light ? 'ring-1 ring-white/25' : 'shadow-xs'
           }`}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="w-4.5 h-4.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.1"
-          >
-            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7" />
-            <path d="M8.5 8.5v7M15.5 8.5v7M8.5 12h7" strokeLinecap="round" />
-          </svg>
-        </span>
+        />
       )}
       <span
         className={`text-lg sm:text-2xl font-extrabold tracking-[-0.04em] uppercase leading-none ${

@@ -497,7 +497,7 @@ export const VisualEditorInspector: React.FC<InspectorProps> = ({
         />
 
         <label className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 bg-[#FAFAFA] text-xs font-bold cursor-pointer">
-          <span>Show Honeycomb Hexagon Logo Icon</span>
+          <span>Show Brand Logo Icon</span>
           <input
             type="checkbox"
             checked={draft.brand.showLogoIcon}

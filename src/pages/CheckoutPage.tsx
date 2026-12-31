@@ -34,6 +34,7 @@ interface RazorpayOptions {
   currency: string;
   name: string;
   description: string;
+  image?: string;
   order_id: string;
   prefill: {
     name: string;
@@ -478,6 +479,7 @@ export const CheckoutPage: React.FC = () => {
         currency: createData.currency || 'INR',
         name: siteConfig.brand.name,
         description: `${siteConfig.brand.legalName} — Cookware Order`,
+        image: `${window.location.origin}/images/homicores-logo.png`,
         order_id: createData.orderId,
         prefill: {
           name: shippingCustomer.fullName,
