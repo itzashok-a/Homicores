@@ -47,13 +47,12 @@ export const IndianPhoneInput: React.FC<IndianPhoneInputProps> = ({
         autoComplete="tel-national"
         aria-label={ariaLabel}
         required={required}
-        maxLength={10}
         pattern="[0-9]{10}"
         title="Enter your 10-digit mobile number (without +91)"
         value={digits}
         onChange={(e) => {
           const nextTen = extractIndianTenDigits(e.target.value);
-          onChange(nextTen ? `+91 ${nextTen}` : '');
+          onChange(nextTen);
         }}
         placeholder={placeholder}
         className={`flex-1 min-w-0 bg-white focus:outline-none font-medium tracking-wide ${

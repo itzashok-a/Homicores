@@ -19,6 +19,7 @@ import { useStore } from '../context/StoreContext';
 import { AuthCard } from '../components/AuthCard';
 import { AddressLocationFields } from '../components/AddressLocationFields';
 import { IndianPhoneInput } from '../components/IndianPhoneInput';
+import { formatIndianPhone } from '../data/indianLocations';
 import { openOrderInvoice } from '../lib/invoicePrint';
 import type { CustomerProfile } from '../types/store';
 
@@ -206,7 +207,10 @@ export const AccountPage: React.FC = () => {
   const handleSaveAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingProfile(true);
-    await saveCustomerProfile(profileForm);
+    await saveCustomerProfile({
+      ...profileForm,
+      phone: formatIndianPhone(profileForm.phone),
+    });
     setSavingProfile(false);
   };
 

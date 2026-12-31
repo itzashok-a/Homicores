@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { IndianPhoneInput } from '../components/IndianPhoneInput';
+import { formatIndianPhone } from '../data/indianLocations';
 import { useStore } from '../context/StoreContext';
 
 export const AboutPage: React.FC = () => {
@@ -107,7 +108,7 @@ export const CorporateGiftingPage: React.FC = () => {
               type: 'Corporate Gifting',
               name: corpName,
               email: corpEmail,
-              phone: corpPhone,
+              phone: formatIndianPhone(corpPhone),
               message: `Corporate bulk gifting inquiry for ${corpQty} units.`,
             });
             setSubmitted(true);
@@ -252,7 +253,7 @@ export const ContactAndWarrantyPage: React.FC<{ mode?: 'contact' | 'warranty' }>
                 type: mode === 'warranty' ? 'Warranty' : 'Contact',
                 name,
                 email,
-                phone,
+                phone: formatIndianPhone(phone),
                 orderId: orderId.trim() || undefined,
                 message,
               });

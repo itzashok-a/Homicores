@@ -375,16 +375,19 @@ export function filterStateSuggestions(query: string, limit = 8): StateEntry[] {
  * Normalize any pasted, autofilled, or partial Indian phone string into up to 10 digits.
  */
 export function extractIndianTenDigits(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
+  let cleaned = raw.trim();
+  if (/^\+91[\s-]*/.test(cleaned)) {
+    cleaned = cleaned.replace(/^\+91[\s-]*/, '');
+  } else if (/^91[\s-]+/.test(cleaned)) {
+    cleaned = cleaned.replace(/^91[\s-]+/, '');
+  }
+  const digits = cleaned.replace(/\D/g, '');
   if (!digits) return '';
   if (digits.length === 12 && digits.startsWith('91')) {
     return digits.slice(2);
   }
   if (digits.length === 11 && digits.startsWith('0')) {
     return digits.slice(1);
-  }
-  if (digits.length > 10 && digits.startsWith('91')) {
-    return digits.slice(2, 12);
   }
   return digits.slice(0, 10);
 }
