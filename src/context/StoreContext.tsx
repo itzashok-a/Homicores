@@ -31,6 +31,7 @@ interface StoreContextValue {
   wishlist: string[];
   orders: OrderRecord[];
   customerOrders: OrderRecord[];
+  customerOrdersError: string | null;
   customReviews: Record<string, ProductReview[]>;
   appliedCoupon: string | null;
   cartOpen: boolean;
@@ -60,6 +61,7 @@ interface StoreContextValue {
   signInAdmin: (email: string, password: string) => Promise<{ ok: boolean; message?: string }>;
   signOutAdmin: () => Promise<void>;
   refreshPublicData: () => Promise<void>;
+  refreshCustomerOrders: () => Promise<void>;
   syncAllToCloud: () => Promise<void>;
   setCartOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
@@ -120,6 +122,77 @@ function safeLoad<T>(key: string, fallback: T): T {
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
+  }
+}
+
+const ORDER_SELECT_FULL =
+  'id,user_id,created_at_label,status,estimated_delivery,items,subtotal,discount,shipping,total,coupon_code,payment_method,courier_name,tracking_number,tracking_url,shiprocket_order_id,shiprocket_shipment_id,label_url,pickup_status,customer';
+const ORDER_SELECT_CORE =
+  'id,user_id,created_at_label,status,estimated_delivery,items,subtotal,discount,shipping,total,coupon_code,payment_method,courier_name,tracking_number,tracking_url,customer';
+
+function mapOrderRow(o: Record<string, unknown>): OrderRecord {
+  return {
+    id: String(o.id),
+    userId: o.user_id ? String(o.user_id) : undefined,
+    createdAt: String(o.created_at_label || ''),
+    status: (o.status as OrderRecord['status']) || 'Confirmed',
+    estimatedDelivery: String(o.estimated_delivery || '3–5 Business Days'),
+    items: Array.isArray(o.items) ? (o.items as OrderRecord['items']) : [],
+    subtotal: Number(o.subtotal || 0),
+    discount: Number(o.discount || 0),
+    shipping: Number(o.shipping || 0),
+    total: Number(o.total || 0),
+    couponCode: o.coupon_code ? String(o.coupon_code) : undefined,
+    paymentMethod: String(o.payment_method || ''),
+    courierName: o.courier_name ? String(o.courier_name) : undefined,
+    trackingNumber: o.tracking_number ? String(o.tracking_number) : undefined,
+    trackingUrl: o.tracking_url ? String(o.tracking_url) : undefined,
+    shiprocketOrderId: o.shiprocket_order_id ? Number(o.shiprocket_order_id) : undefined,
+    shiprocketShipmentId: o.shiprocket_shipment_id
+      ? Number(o.shiprocket_shipment_id)
+      : undefined,
+    labelUrl: o.label_url ? String(o.label_url) : undefined,
+    pickupStatus: o.pickup_status ? String(o.pickup_status) : undefined,
+    customer: (o.customer || {
+      fullName: '',
+      email: '',
+      phone: '',
+      address: '',
+      city: '',
+      state: '',
+      pincode: '',
+    }) as OrderRecord['customer'],
+  };
+}
+
+async function fetchOrdersRows(userId?: string): Promise<{
+  rows: OrderRecord[] | null;
+  error: string | null;
+}> {
+  const runQuery = async (cols: string) => {
+    let query = supabase.from('orders').select(cols).order('created_at', { ascending: false });
+    if (userId) query = query.eq('user_id', userId);
+    return query;
+  };
+
+  let res = await runQuery(ORDER_SELECT_FULL);
+  if (res.error) {
+    res = await runQuery(ORDER_SELECT_CORE);
+  }
+  if (res.error) {
+    return { rows: null, error: res.error.message };
+  }
+  const rows = Array.isArray(res.data)
+    ? res.data.map((row) => mapOrderRow(row as unknown as Record<string, unknown>))
+    : [];
+  return { rows, error: null };
+}
+
+function saveCustomerOrdersCache(userId: string, list: OrderRecord[]) {
+  try {
+    localStorage.setItem(`hc_customer_orders_${userId}`, JSON.stringify(list));
+  } catch {
+    // ignore storage quota errors
   }
 }
 
@@ -278,6 +351,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     safeLoad<OrderRecord[]>('hc_orders', []).filter((o) => !LEGACY_DEMO_ORDER_IDS.has(o.id))
   );
   const [customerOrders, setCustomerOrders] = useState<OrderRecord[]>([]);
+  const [customerOrdersError, setCustomerOrdersError] = useState<string | null>(null);
   const [customReviews, setCustomReviews] = useState<Record<string, ProductReview[]>>(() =>
     safeLoad('hc_reviews', {})
   );
@@ -405,46 +479,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [markCloudResult]);
 
   const refreshAdminData = useCallback(async () => {
-    const [ordRes, inqRes] = await Promise.all([
-      supabase
-        .from('orders')
-        .select(
-          'id,user_id,created_at_label,status,estimated_delivery,items,subtotal,discount,shipping,total,coupon_code,payment_method,courier_name,tracking_number,tracking_url,shiprocket_order_id,shiprocket_shipment_id,label_url,pickup_status,customer'
-        )
-        .order('created_at', { ascending: false }),
+    const [ordResult, inqRes] = await Promise.all([
+      fetchOrdersRows(),
       supabase
         .from('inquiries')
         .select('id,type,name,email,phone,order_id,message,status,created_at_label')
         .order('created_at', { ascending: false }),
     ]);
 
-    if (ordRes.data) {
-      setOrders(
-        ordRes.data.map((o) => ({
-          id: String(o.id),
-          userId: o.user_id ? String(o.user_id) : undefined,
-          createdAt: String(o.created_at_label),
-          status: o.status as OrderRecord['status'],
-          estimatedDelivery: String(o.estimated_delivery),
-          items: o.items as OrderRecord['items'],
-          subtotal: Number(o.subtotal),
-          discount: Number(o.discount),
-          shipping: Number(o.shipping),
-          total: Number(o.total),
-          couponCode: o.coupon_code ? String(o.coupon_code) : undefined,
-          paymentMethod: String(o.payment_method),
-          courierName: o.courier_name ? String(o.courier_name) : undefined,
-          trackingNumber: o.tracking_number ? String(o.tracking_number) : undefined,
-          trackingUrl: o.tracking_url ? String(o.tracking_url) : undefined,
-          shiprocketOrderId: o.shiprocket_order_id ? Number(o.shiprocket_order_id) : undefined,
-          shiprocketShipmentId: o.shiprocket_shipment_id
-            ? Number(o.shiprocket_shipment_id)
-            : undefined,
-          labelUrl: o.label_url ? String(o.label_url) : undefined,
-          pickupStatus: o.pickup_status ? String(o.pickup_status) : undefined,
-          customer: o.customer as OrderRecord['customer'],
-        }))
-      );
+    if (ordResult.rows) {
+      setOrders(ordResult.rows);
     }
 
     if (inqRes.data) {
@@ -465,19 +509,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const refreshCustomerData = useCallback(async (u: CustomerUser) => {
-    const [profRes, ordRes] = await Promise.all([
+    const [profRes, ordResult] = await Promise.all([
       supabase
         .from('customer_profiles')
         .select('full_name,email,phone,address,city,state,pincode')
         .eq('id', u.id)
         .maybeSingle(),
-      supabase
-        .from('orders')
-        .select(
-          'id,user_id,created_at_label,status,estimated_delivery,items,subtotal,discount,shipping,total,coupon_code,payment_method,courier_name,tracking_number,tracking_url,shiprocket_order_id,shiprocket_shipment_id,label_url,pickup_status,customer'
-        )
-        .eq('user_id', u.id)
-        .order('created_at', { ascending: false }),
+      fetchOrdersRows(u.id),
     ]);
 
     if (profRes.data) {
@@ -487,7 +525,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         phone: String(profRes.data.phone || ''),
         address: String(profRes.data.address || ''),
         city: String(profRes.data.city || ''),
-        state: String(profRes.data.state || 'Maharashtra'),
+        state: String(profRes.data.state || ''),
         pincode: String(profRes.data.pincode || ''),
       });
     } else {
@@ -497,40 +535,41 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         phone: '',
         address: '',
         city: '',
-        state: 'Maharashtra',
+        state: '',
         pincode: '',
       });
     }
 
-    if (ordRes.data) {
-      setCustomerOrders(
-        ordRes.data.map((o) => ({
-          id: String(o.id),
-          userId: o.user_id ? String(o.user_id) : undefined,
-          createdAt: String(o.created_at_label),
-          status: o.status as OrderRecord['status'],
-          estimatedDelivery: String(o.estimated_delivery),
-          items: o.items as OrderRecord['items'],
-          subtotal: Number(o.subtotal),
-          discount: Number(o.discount),
-          shipping: Number(o.shipping),
-          total: Number(o.total),
-          couponCode: o.coupon_code ? String(o.coupon_code) : undefined,
-          paymentMethod: String(o.payment_method),
-          courierName: o.courier_name ? String(o.courier_name) : undefined,
-          trackingNumber: o.tracking_number ? String(o.tracking_number) : undefined,
-          trackingUrl: o.tracking_url ? String(o.tracking_url) : undefined,
-          shiprocketOrderId: o.shiprocket_order_id ? Number(o.shiprocket_order_id) : undefined,
-          shiprocketShipmentId: o.shiprocket_shipment_id
-            ? Number(o.shiprocket_shipment_id)
-            : undefined,
-          labelUrl: o.label_url ? String(o.label_url) : undefined,
-          pickupStatus: o.pickup_status ? String(o.pickup_status) : undefined,
-          customer: o.customer as OrderRecord['customer'],
-        }))
-      );
+    if (ordResult.rows) {
+      setCustomerOrdersError(null);
+      setCustomerOrders(ordResult.rows);
+      saveCustomerOrdersCache(u.id, ordResult.rows);
+    } else {
+      setCustomerOrdersError(ordResult.error || 'Could not sync your order history.');
+      const fallbackCached = safeLoad<OrderRecord[]>(`hc_customer_orders_${u.id}`, []);
+      if (fallbackCached.length > 0) {
+        setCustomerOrders(fallbackCached);
+      }
     }
   }, []);
+
+  const latestSessionRef = React.useRef<{ user: CustomerUser | null; isAdmin: boolean }>({
+    user: null,
+    isAdmin: false,
+  });
+
+  useEffect(() => {
+    latestSessionRef.current = { user, isAdmin };
+  }, [user, isAdmin]);
+
+  const refreshCustomerOrders = useCallback(async () => {
+    const current = latestSessionRef.current;
+    if (!current.user) return;
+    await refreshCustomerData(current.user);
+    if (current.isAdmin) {
+      await refreshAdminData();
+    }
+  }, [refreshCustomerData, refreshAdminData]);
 
   useEffect(() => {
     void refreshPublicData();
@@ -540,6 +579,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setUser(null);
         setCustomerProfile(null);
         setCustomerOrders([]);
+        setCustomerOrdersError(null);
         setIsAdmin(false);
         setAuthReady(true);
         return;
@@ -561,6 +601,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       };
       setUser(mapped);
       setIsAdmin(adminOk);
+      const cachedOrders = safeLoad<OrderRecord[]>(`hc_customer_orders_${mapped.id}`, []);
+      if (cachedOrders.length > 0) {
+        setCustomerOrders((prev) => (prev.length > 0 ? prev : cachedOrders));
+      }
       setAuthReady(true);
       void refreshCustomerData(mapped);
       if (adminOk) {
@@ -579,17 +623,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       applySession(session);
     });
 
-    const onFocus = () => {
+    const syncAllActive = () => {
       void refreshPublicData();
+      const { user: activeUser, isAdmin: activeAdmin } = latestSessionRef.current;
+      if (activeUser) void refreshCustomerData(activeUser);
+      if (activeAdmin) void refreshAdminData();
     };
+
+    const onFocus = () => syncAllActive();
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
-        void refreshPublicData();
+        syncAllActive();
       }
     };
     const pollTimer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        void refreshPublicData();
+        syncAllActive();
       }
     }, 25000);
 
@@ -966,7 +1015,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .filter((x): x is NonNullable<typeof x> => x !== null);
 
     const newOrder: OrderRecord = {
-      id: `HC-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: `HC-2026-${Date.now().toString().slice(-4)}${Math.floor(10 + Math.random() * 90)}`,
       userId: user.id,
       createdAt: new Date().toLocaleString('en-IN', {
         day: '2-digit',
@@ -1009,7 +1058,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     setOrders((prev) => [newOrder, ...prev]);
-    setCustomerOrders((prev) => [newOrder, ...prev]);
+    setCustomerOrders((prev) => {
+      const next = [newOrder, ...prev.filter((o) => o.id !== newOrder.id)];
+      saveCustomerOrdersCache(user.id, next);
+      return next;
+    });
+    setCustomerOrdersError(null);
     void saveCustomerProfile(customer, true);
     clearCart();
 
@@ -1027,9 +1081,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const recordVerifiedOrder = (order: OrderRecord) => {
     setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
-    if (user) {
-      setCustomerOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
-      void saveCustomerProfile(order.customer, true);
+    const targetUserId = user?.id || order.userId;
+    if (targetUserId) {
+      setCustomerOrders((prev) => {
+        const next = [order, ...prev.filter((o) => o.id !== order.id)];
+        saveCustomerOrdersCache(targetUserId, next);
+        return next;
+      });
+      setCustomerOrdersError(null);
+      if (user) {
+        void saveCustomerProfile(order.customer, true);
+      }
     }
     clearCart();
   };
@@ -1686,6 +1748,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         wishlist,
         orders,
         customerOrders,
+        customerOrdersError,
         customReviews,
         appliedCoupon,
         cartOpen,
@@ -1711,6 +1774,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         signInAdmin,
         signOutAdmin,
         refreshPublicData,
+        refreshCustomerOrders,
         syncAllToCloud,
         setCartOpen,
         setSearchOpen,

@@ -42,7 +42,8 @@ export const BrandLogo: React.FC<{ light?: boolean }> = ({ light = false }) => {
 };
 
 export const Navbar: React.FC = () => {
-  const { cartCount, wishlist, setCartOpen, setSearchOpen, siteConfig, categories, user } = useStore();
+  const { cartCount, wishlist, setCartOpen, setSearchOpen, siteConfig, categories, user, customerOrders } =
+    useStore();
   const { isVisualEditing } = useVisualEditor();
   const [openMenu, setOpenMenu] = useState<'shop' | 'category' | 'collection' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -202,11 +203,16 @@ export const Navbar: React.FC = () => {
 
           <Link
             to="/track-order"
-            className="hidden sm:inline-flex hc-btn-icon"
+            className="hidden sm:inline-flex hc-btn-icon relative"
             title="Track Order"
             aria-label="Track Order"
           >
             <PackageCheck className="w-5 h-5" />
+            {customerOrders.length > 0 && (
+              <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#171717] text-white text-[9px] flex items-center justify-center font-bold">
+                {customerOrders.length}
+              </span>
+            )}
           </Link>
 
           <Link
@@ -281,7 +287,13 @@ export const Navbar: React.FC = () => {
                   { label: 'Super Cuker™ Cookers', to: '/collections/super-cuker' },
                   { label: 'Super Saver Combo', to: '/collections/super-combos' },
                   { label: user ? `My Account (${user.fullName.split(' ')[0]})` : 'Login / Sign Up', to: '/account' },
-                  { label: 'Track Order', to: '/track-order' },
+                  {
+                    label:
+                      customerOrders.length > 0
+                        ? `My Orders / Track (${customerOrders.length})`
+                        : 'Track Order',
+                    to: '/track-order',
+                  },
                   { label: 'Corporate Gifting', to: '/corporate-gifting' },
                   { label: 'About Us', to: '/about' },
                   { label: 'Contact & Warranty', to: '/contact' },

@@ -18,6 +18,8 @@ import { formatINR } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { AuthCard } from '../components/AuthCard';
 import { AddressLocationFields } from '../components/AddressLocationFields';
+import { IndianPhoneInput } from '../components/IndianPhoneInput';
+import { extractIndianTenDigits, formatIndianPhone } from '../data/indianLocations';
 import { openOrderInvoice } from '../lib/invoicePrint';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabase } from '../lib/supabase';
 import type { OrderRecord } from '../types/store';
@@ -396,9 +398,9 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
-    const phoneDigits = form.phone.replace(/\D/g, '');
-    if (phoneDigits.length < 10) {
-      setPayError('Please enter a valid 10-digit mobile number.');
+    const phoneDigits = extractIndianTenDigits(form.phone);
+    if (phoneDigits.length !== 10) {
+      setPayError('Please enter a valid 10-digit Indian mobile number.');
       return;
     }
 
@@ -416,7 +418,7 @@ export const CheckoutPage: React.FC = () => {
     const shippingCustomer = {
       fullName: form.fullName.trim(),
       email: form.email.trim(),
-      phone: form.phone.trim(),
+      phone: formatIndianPhone(form.phone),
       address: form.address.trim(),
       city: form.city.trim(),
       state: form.state.trim(),
@@ -631,16 +633,12 @@ export const CheckoutPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-neutral-700 mb-1">Mobile Number *</label>
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  required
-                  autoComplete="tel"
+                <label className="block text-xs font-bold text-neutral-700 mb-1">
+                  Mobile Number *
+                </label>
+                <IndianPhoneInput
                   value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="+91 98765 43210"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
+                  onChange={(phone) => setForm((prev) => ({ ...prev, phone }))}
                 />
               </div>
             </div>

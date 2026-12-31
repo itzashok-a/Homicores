@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
+import { IndianPhoneInput } from '../components/IndianPhoneInput';
 import { useStore } from '../context/StoreContext';
 
 export const AboutPage: React.FC = () => {
@@ -141,13 +142,11 @@ export const CorporateGiftingPage: React.FC = () => {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="tel"
-                  required
+                <IndianPhoneInput
+                  compact
                   value={corpPhone}
-                  onChange={(e) => setCorpPhone(e.target.value)}
-                  placeholder="Phone Number"
-                  className="px-3.5 py-2.5 rounded-xl border border-black/15 text-xs"
+                  onChange={setCorpPhone}
+                  placeholder="9876543210"
                 />
                 <input
                   type="number"
@@ -283,13 +282,10 @@ export const ContactAndWarrantyPage: React.FC<{ mode?: 'contact' | 'warranty' }>
               />
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
-              <input
-                type="tel"
-                required
+              <IndianPhoneInput
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone Number *"
-                className="px-4 py-3 rounded-xl border border-black/15 text-sm"
+                onChange={setPhone}
+                placeholder="9876543210"
               />
               <input
                 type="text"

@@ -22,14 +22,32 @@ type TrackedOrder = Pick<
 >;
 
 export const TrackOrderPage: React.FC = () => {
-  const { orders } = useStore();
+  const { orders, customerOrders, user, refreshCustomerOrders } = useStore();
   const [params] = useSearchParams();
-  const initialId = params.get('id') || orders[0]?.id || '';
-  const [queryId, setQueryId] = useState(initialId);
+
+  const recentOrders = React.useMemo(() => {
+    const combined = [...customerOrders, ...orders];
+    const seen = new Set<string>();
+    return combined.filter((o) => {
+      if (seen.has(o.id)) return false;
+      seen.add(o.id);
+      return true;
+    });
+  }, [customerOrders, orders]);
+
+  const [manualQueryId, setManualQueryId] = useState<string | null>(null);
+  const queryId = manualQueryId ?? (params.get('id') || recentOrders[0]?.id || '');
   const [remoteMatch, setRemoteMatch] = useState<TrackedOrder | null>(null);
   const [searching, setSearching] = useState(false);
 
-  const localMatch = orders.find((o) => o.id.toLowerCase() === queryId.trim().toLowerCase());
+  useEffect(() => {
+    if (!user?.id) return;
+    void refreshCustomerOrders();
+  }, [user?.id, refreshCustomerOrders]);
+
+  const localMatch = recentOrders.find(
+    (o) => o.id.toLowerCase() === queryId.trim().toLowerCase()
+  );
 
   useEffect(() => {
     const clean = queryId.trim();
@@ -89,7 +107,7 @@ export const TrackOrderPage: React.FC = () => {
         <input
           type="text"
           value={queryId}
-          onChange={(e) => setQueryId(e.target.value)}
+          onChange={(e) => setManualQueryId(e.target.value)}
           placeholder="Enter your Order ID"
           className="flex-1 text-sm font-semibold focus:outline-none min-w-0"
         />
@@ -101,21 +119,21 @@ export const TrackOrderPage: React.FC = () => {
         </button>
       </form>
 
-      {orders.length > 0 && (
+      {recentOrders.length > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
           <span className="text-neutral-500 font-medium">Your recent orders:</span>
-          {orders.slice(0, 4).map((o) => (
+          {recentOrders.slice(0, 6).map((o) => (
             <button
               key={o.id}
               type="button"
-              onClick={() => setQueryId(o.id)}
+              onClick={() => setManualQueryId(o.id)}
               className={`px-3 py-1 rounded-full border font-semibold transition ${
                 queryId === o.id
                   ? 'bg-[#171717] text-white border-[#171717]'
                   : 'border-neutral-300 hover:border-[#171717]'
               }`}
             >
-              {o.id}
+              {o.id} · {o.status}
             </button>
           ))}
         </div>
@@ -182,9 +200,9 @@ export const TrackOrderPage: React.FC = () => {
           )}
 
           <div className="space-y-3 pt-2">
-            {matched.items.map((item) => (
+            {(Array.isArray(matched.items) ? matched.items : []).map((item, idx) => (
               <div
-                key={item.productId + item.variantLabel}
+                key={`${item.productId}-${item.variantLabel}-${idx}`}
                 className="flex items-center gap-3 p-3 rounded-2xl bg-[#FAFAFA]"
               >
                 <img
