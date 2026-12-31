@@ -1,12 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ExternalLink, PackageCheck, Search, Truck } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileText, PackageCheck, Search, Truck } from 'lucide-react';
 import { formatINR } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { supabase } from '../lib/supabase';
+import { openOrderInvoice } from '../lib/invoicePrint';
 import type { OrderRecord } from '../types/store';
 
 const STAGES = ['Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered'] as const;
+
+const STATUS_BADGE: Record<OrderRecord['status'], string> = {
+  Confirmed: 'bg-sky-50 text-sky-700 border-sky-200',
+  Packed: 'bg-amber-50 text-amber-800 border-amber-200',
+  Shipped: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  'Out for Delivery': 'bg-purple-50 text-purple-700 border-purple-200',
+  Delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+};
 
 type TrackedOrder = Pick<
   OrderRecord,
@@ -22,18 +31,22 @@ type TrackedOrder = Pick<
 >;
 
 export const TrackOrderPage: React.FC = () => {
-  const { orders, customerOrders, user, refreshCustomerOrders } = useStore();
+  const { orders, customerOrders, user, siteConfig, refreshCustomerOrders } = useStore();
   const [params] = useSearchParams();
 
   const recentOrders = React.useMemo(() => {
-    const combined = [...customerOrders, ...orders];
+    const uid = user?.id;
+    const ownLocalOrders = uid
+      ? orders.filter((o) => !o.userId || o.userId === uid)
+      : orders;
+    const combined = [...customerOrders, ...ownLocalOrders];
     const seen = new Set<string>();
     return combined.filter((o) => {
       if (seen.has(o.id)) return false;
       seen.add(o.id);
       return true;
     });
-  }, [customerOrders, orders]);
+  }, [customerOrders, orders, user]);
 
   const [manualQueryId, setManualQueryId] = useState<string | null>(null);
   const queryId = manualQueryId ?? (params.get('id') || recentOrders[0]?.id || '');
@@ -120,22 +133,67 @@ export const TrackOrderPage: React.FC = () => {
       </form>
 
       {recentOrders.length > 0 && (
-        <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span className="text-neutral-500 font-medium">Your recent orders:</span>
-          {recentOrders.slice(0, 6).map((o) => (
-            <button
-              key={o.id}
-              type="button"
-              onClick={() => setManualQueryId(o.id)}
-              className={`px-3 py-1 rounded-full border font-semibold transition ${
-                queryId === o.id
-                  ? 'bg-[#171717] text-white border-[#171717]'
-                  : 'border-neutral-300 hover:border-[#171717]'
-              }`}
-            >
-              {o.id} · {o.status}
-            </button>
-          ))}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-sm font-bold text-[#171717]">
+              Your Recent Orders ({recentOrders.length})
+            </h2>
+            {user && (
+              <Link
+                to="/account"
+                className="text-xs font-semibold underline text-neutral-600 hover:text-[#171717]"
+              >
+                Full Order History →
+              </Link>
+            )}
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {recentOrders.slice(0, 6).map((o) => {
+              const itemsList = Array.isArray(o.items) ? o.items : [];
+              const firstItem = itemsList[0];
+              const extraCount = Math.max(0, itemsList.length - 1);
+              const selected = queryId.trim().toLowerCase() === o.id.toLowerCase();
+              const badgeCls = STATUS_BADGE[o.status] || STATUS_BADGE.Confirmed;
+
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => setManualQueryId(o.id)}
+                  className={`text-left p-3.5 rounded-2xl border bg-white transition flex items-center gap-3 ${
+                    selected
+                      ? 'border-[#171717] ring-1 ring-[#171717] shadow-sm'
+                      : 'border-neutral-200 hover:border-neutral-400'
+                  }`}
+                >
+                  <img
+                    src={firstItem?.image || '/images/prod-honeycomb-kadai.webp'}
+                    alt={firstItem?.name || o.id}
+                    className="w-12 h-12 rounded-xl object-cover bg-neutral-100 shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-[#171717] truncate">
+                      {firstItem?.name || 'Cookware Order'}
+                      {extraCount > 0 ? ` +${extraCount} more` : ''}
+                    </p>
+                    <p className="text-[11px] text-neutral-500 mt-0.5 truncate">
+                      {formatINR(o.total)} · {o.createdAt}
+                    </p>
+                    <div className="flex items-center gap-1.5 mt-1.5">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeCls}`}
+                      >
+                        {o.status}
+                      </span>
+                      <span className="text-[10px] font-mono text-neutral-400 truncate">
+                        #{o.id}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -152,7 +210,19 @@ export const TrackOrderPage: React.FC = () => {
               </h2>
               <p className="text-xs text-neutral-500 mt-1">Placed on {matched.createdAt}</p>
             </div>
-            <div className="text-base font-bold text-[#E11D48]">{formatINR(matched.total)}</div>
+            <div className="flex items-center gap-3">
+              {localMatch && (
+                <button
+                  type="button"
+                  onClick={() => openOrderInvoice(localMatch, siteConfig.brand)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-neutral-300 hover:border-[#171717] text-xs font-bold transition"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Invoice</span>
+                </button>
+              )}
+              <div className="text-base font-bold text-[#E11D48]">{formatINR(matched.total)}</div>
+            </div>
           </div>
 
           <div className="grid grid-cols-5 gap-2">
