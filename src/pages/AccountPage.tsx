@@ -16,6 +16,7 @@ import {
 import { formatINR } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { AuthCard } from '../components/AuthCard';
+import { AddressLocationFields } from '../components/AddressLocationFields';
 import { openOrderInvoice } from '../lib/invoicePrint';
 import type { CustomerProfile } from '../types/store';
 
@@ -46,7 +47,7 @@ export const AccountPage: React.FC = () => {
     phone: '',
     address: '',
     city: '',
-    state: 'Maharashtra',
+    state: '',
     pincode: '',
   });
   const [savingProfile, setSavingProfile] = useState(false);
@@ -424,41 +425,14 @@ export const AccountPage: React.FC = () => {
               />
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-neutral-700 mb-1">City *</label>
-                <input
-                  type="text"
-                  required
-                  value={profileForm.city}
-                  onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
-                  placeholder="Palghar West"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-neutral-700 mb-1">State *</label>
-                <input
-                  type="text"
-                  required
-                  value={profileForm.state}
-                  onChange={(e) => setProfileForm({ ...profileForm, state: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-neutral-700 mb-1">Pincode *</label>
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={profileForm.pincode}
-                  onChange={(e) => setProfileForm({ ...profileForm, pincode: e.target.value })}
-                  placeholder="401404"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
-                />
-              </div>
-            </div>
+            <AddressLocationFields
+              value={{
+                pincode: profileForm.pincode,
+                city: profileForm.city,
+                state: profileForm.state,
+              }}
+              onChange={(loc) => setProfileForm((prev) => ({ ...prev, ...loc }))}
+            />
 
             <button
               type="submit"

@@ -2,18 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
   FileText,
   Lock,
   Package,
   ShieldCheck,
   Smartphone,
+  Tag,
   Truck,
   UserCheck,
 } from 'lucide-react';
 import { formatINR } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { AuthCard } from '../components/AuthCard';
+import { AddressLocationFields } from '../components/AddressLocationFields';
 import { openOrderInvoice } from '../lib/invoicePrint';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabase } from '../lib/supabase';
 import type { OrderRecord } from '../types/store';
@@ -91,6 +95,9 @@ export const CheckoutPage: React.FC = () => {
     authReady,
     user,
     customerProfile,
+    applyCoupon,
+    removeCoupon,
+    saveCustomerProfile,
     placeOrder,
     recordVerifiedOrder,
     showToast,
@@ -99,6 +106,10 @@ export const CheckoutPage: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState('Razorpay Online (UPI / Card / NetBanking)');
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [saveAddress, setSaveAddress] = useState(true);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   const [form, setForm] = useState({
     fullName: '',
@@ -106,9 +117,13 @@ export const CheckoutPage: React.FC = () => {
     phone: '',
     address: '',
     city: '',
-    state: 'Maharashtra',
+    state: '',
     pincode: '',
   });
+
+  useEffect(() => {
+    void loadRazorpayScript();
+  }, []);
 
   useEffect(() => {
     if (!customerProfile && !user) return;
@@ -118,7 +133,7 @@ export const CheckoutPage: React.FC = () => {
       phone: prev.phone || customerProfile?.phone || '',
       address: prev.address || customerProfile?.address || '',
       city: prev.city || customerProfile?.city || '',
-      state: prev.state || customerProfile?.state || 'Maharashtra',
+      state: prev.state || customerProfile?.state || '',
       pincode: prev.pincode || customerProfile?.pincode || '',
     }));
   }, [customerProfile, user]);
@@ -131,26 +146,26 @@ export const CheckoutPage: React.FC = () => {
             <CheckCircle2 className="w-9 h-9" />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#B87333]">
+            <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
               Order Confirmed
             </p>
             <h1 className="text-3xl font-extrabold mt-1">
               Thank you, {placedOrder.customer.fullName}!
             </h1>
-            <p className="text-sm text-[#5C5B57] mt-2">
-              Your Order ID is <strong className="text-[#141414]">{placedOrder.id}</strong>. A
+            <p className="text-sm text-neutral-600 mt-2">
+              Your Order ID is <strong className="text-[#171717]">{placedOrder.id}</strong>. A
               confirmation has been recorded for {placedOrder.customer.email}.
             </p>
           </div>
 
-          <div className="bg-[#FAF9F6] rounded-2xl p-5 text-left space-y-3 border border-black/8">
-            <div className="flex justify-between text-xs text-[#5C5B57]">
+          <div className="bg-neutral-50 rounded-2xl p-5 text-left space-y-3 border border-black/8">
+            <div className="flex justify-between text-xs text-neutral-600">
               <span>Payment Method</span>
-              <span className="font-bold text-[#141414]">{placedOrder.paymentMethod}</span>
+              <span className="font-bold text-[#171717]">{placedOrder.paymentMethod}</span>
             </div>
-            <div className="flex justify-between text-xs text-[#5C5B57]">
+            <div className="flex justify-between text-xs text-neutral-600">
               <span>Delivery Address</span>
-              <span className="font-bold text-[#141414] text-right">
+              <span className="font-bold text-[#171717] text-right">
                 {placedOrder.customer.address}, {placedOrder.customer.city} -{' '}
                 {placedOrder.customer.pincode}
               </span>
@@ -164,7 +179,7 @@ export const CheckoutPage: React.FC = () => {
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               to={`/track-order?id=${placedOrder.id}`}
-              className="px-6 py-3.5 rounded-full bg-[#141414] hover:bg-[#B87333] text-white text-xs font-bold uppercase tracking-wider transition inline-flex items-center gap-2"
+              className="px-6 py-3.5 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider transition inline-flex items-center gap-2"
             >
               <Package className="w-4 h-4" />
               <span>Track Order</span>
@@ -201,10 +216,10 @@ export const CheckoutPage: React.FC = () => {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="text-2xl font-extrabold">Your bag is empty</h1>
-        <p className="text-sm text-[#5C5B57]">Add cookware items before proceeding to checkout.</p>
+        <p className="text-sm text-neutral-600">Add cookware items before proceeding to checkout.</p>
         <Link
           to="/shop"
-          className="inline-block px-6 py-3 rounded-full bg-[#141414] text-white text-xs font-bold uppercase tracking-wider"
+          className="inline-block px-6 py-3 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider transition"
         >
           Shop Cookware
         </Link>
@@ -246,25 +261,94 @@ export const CheckoutPage: React.FC = () => {
     </div>
   );
 
-  const priceBreakdown = (
-    <div className="space-y-2 text-sm border-t border-black/10 pt-4">
-      <div className="flex justify-between text-[#5C5B57]">
-        <span>Subtotal</span>
-        <span>{formatINR(subtotal)}</span>
-      </div>
-      {discount > 0 && (
-        <div className="flex justify-between text-emerald-700 font-semibold">
-          <span>Coupon Savings</span>
-          <span>-{formatINR(discount)}</span>
+  const handleApplyCoupon = () => {
+    const trimmed = couponInput.trim();
+    if (!trimmed) return;
+    const res = applyCoupon(trimmed);
+    setCouponFeedback({ ok: res.ok, msg: res.message });
+    if (res.ok) setCouponInput('');
+  };
+
+  const couponSection = (
+    <div className="border-t border-black/10 pt-4">
+      {appliedCoupon ? (
+        <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5">
+            <Tag className="w-3.5 h-3.5 shrink-0" />
+            Code <strong>{appliedCoupon}</strong> applied (-{formatINR(discount)})
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              removeCoupon();
+              setCouponFeedback(null);
+            }}
+            className="underline hover:text-emerald-950 shrink-0"
+          >
+            Remove
+          </button>
+        </div>
+      ) : (
+        <div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleApplyCoupon();
+                }
+              }}
+              placeholder="Coupon code (try HOMECORE15)"
+              aria-label="Coupon code"
+              className="flex-1 px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:border-[#171717]"
+            />
+            <button
+              type="button"
+              onClick={handleApplyCoupon}
+              className="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#171717] text-xs font-bold transition"
+            >
+              Apply
+            </button>
+          </div>
+          {couponFeedback && (
+            <p
+              className={`mt-1.5 text-xs ${
+                couponFeedback.ok ? 'text-emerald-700' : 'text-[#E11D48]'
+              }`}
+            >
+              {couponFeedback.msg}
+            </p>
+          )}
         </div>
       )}
-      <div className="flex justify-between text-[#5C5B57]">
-        <span>Shipping</span>
-        <span>{shippingFee === 0 ? 'FREE' : formatINR(shippingFee)}</span>
-      </div>
-      <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-black/10">
-        <span>Total Payable</span>
-        <span>{formatINR(total)}</span>
+    </div>
+  );
+
+  const priceBreakdown = (
+    <div className="space-y-4">
+      {couponSection}
+      <div className="space-y-2 text-sm border-t border-black/10 pt-4">
+        <div className="flex justify-between text-neutral-600">
+          <span>Subtotal</span>
+          <span>{formatINR(subtotal)}</span>
+        </div>
+        {discount > 0 && (
+          <div className="flex justify-between text-emerald-700 font-semibold">
+            <span>Coupon Savings</span>
+            <span>-{formatINR(discount)}</span>
+          </div>
+        )}
+        <div className="flex justify-between text-neutral-600">
+          <span>Shipping</span>
+          <span>{shippingFee === 0 ? 'FREE' : formatINR(shippingFee)}</span>
+        </div>
+        <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-black/10">
+          <span>Total Payable</span>
+          <span>{formatINR(total)}</span>
+        </div>
       </div>
     </div>
   );
@@ -311,9 +395,40 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
+    const phoneDigits = form.phone.replace(/\D/g, '');
+    if (phoneDigits.length < 10) {
+      setPayError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+
+    const cleanPin = form.pincode.replace(/\D/g, '');
+    if (cleanPin.length !== 6) {
+      setPayError('Please enter a valid 6-digit Indian PIN code.');
+      return;
+    }
+
+    if (!form.city.trim() || !form.state.trim()) {
+      setPayError('Please select your City and State.');
+      return;
+    }
+
+    const shippingCustomer = {
+      fullName: form.fullName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+      city: form.city.trim(),
+      state: form.state.trim(),
+      pincode: cleanPin,
+    };
+
+    if (saveAddress) {
+      void saveCustomerProfile(shippingCustomer, true);
+    }
+
     if (paymentMethod.includes('COD')) {
       setPaying(true);
-      const res = await placeOrder(form, paymentMethod);
+      const res = await placeOrder(shippingCustomer, paymentMethod);
       setPaying(false);
       if (!res.ok) {
         setPayError(res.error);
@@ -349,7 +464,7 @@ export const CheckoutPage: React.FC = () => {
         body: JSON.stringify({
           items: cart,
           couponCode: appliedCoupon,
-          customer: form,
+          customer: shippingCustomer,
         }),
       });
       const createData = await createRes.json();
@@ -365,13 +480,14 @@ export const CheckoutPage: React.FC = () => {
         description: `${siteConfig.brand.legalName} — Cookware Order`,
         order_id: createData.orderId,
         prefill: {
-          name: form.fullName,
-          email: form.email,
-          contact: form.phone,
+          name: shippingCustomer.fullName,
+          email: shippingCustomer.email,
+          contact: shippingCustomer.phone,
         },
         notes: {
-          city: form.city,
-          pincode: form.pincode,
+          city: shippingCustomer.city,
+          state: shippingCustomer.state,
+          pincode: shippingCustomer.pincode,
         },
         theme: {
           color: siteConfig.colors.primary || '#171717',
@@ -390,7 +506,7 @@ export const CheckoutPage: React.FC = () => {
               headers: fnHeaders,
               body: JSON.stringify({
                 ...rzpResp,
-                customer: form,
+                customer: shippingCustomer,
                 items: createData.serverPricing.items,
                 pricing: createData.serverPricing,
                 paymentLabel: paymentMethod,
@@ -445,10 +561,35 @@ export const CheckoutPage: React.FC = () => {
         </span>
       </div>
 
+      {/* Mobile collapsible order summary */}
+      <div className="lg:hidden mb-6 bg-white rounded-2xl border border-black/10 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setMobileSummaryOpen((prev) => !prev)}
+          className="w-full px-4 py-3.5 flex items-center justify-between text-sm font-bold"
+        >
+          <span className="inline-flex items-center gap-2">
+            <span>Order Summary ({cart.length})</span>
+            {mobileSummaryOpen ? (
+              <ChevronUp className="w-4 h-4 text-neutral-500" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-neutral-500" />
+            )}
+          </span>
+          <span className="text-base font-extrabold">{formatINR(total)}</span>
+        </button>
+        {mobileSummaryOpen && (
+          <div className="px-4 pb-4 pt-1 border-t border-black/8 space-y-4">
+            {orderItemsSummary}
+            {priceBreakdown}
+          </div>
+        )}
+      </div>
+
       <form onSubmit={handleSubmit} className="grid lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-6">
           {/* Signed-in Customer Card */}
-          <div className="bg-white rounded-3xl border border-emerald-200 bg-emerald-50/40 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-3xl border border-emerald-200 bg-emerald-50/40 p-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
                 <UserCheck className="w-5 h-5" />
@@ -470,102 +611,88 @@ export const CheckoutPage: React.FC = () => {
           {/* Shipping Details */}
           <div className="bg-white rounded-3xl border border-black/10 p-6 sm:p-7 space-y-4">
             <h2 className="text-lg font-extrabold flex items-center gap-2">
-              <Truck className="w-5 h-5 text-[#B87333]" />
+              <Truck className="w-5 h-5 text-[#171717]" />
               Shipping &amp; Contact Information
             </h2>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#5C5B57] mb-1">Full Name *</label>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">Full Name *</label>
                 <input
                   type="text"
                   required
+                  autoComplete="name"
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                   placeholder="Rohan Patel"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#B87333]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#5C5B57] mb-1">Mobile Number *</label>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">Mobile Number *</label>
                 <input
                   type="tel"
+                  inputMode="tel"
                   required
+                  autoComplete="tel"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="+91 98765 43210"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#B87333]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#5C5B57] mb-1">Email Address *</label>
+              <label className="block text-xs font-bold text-neutral-700 mb-1">Email Address *</label>
               <input
                 type="email"
                 required
+                autoComplete="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="you@example.in"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#B87333]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#5C5B57] mb-1">
+              <label className="block text-xs font-bold text-neutral-700 mb-1">
                 House / Flat No., Building, Street *
               </label>
               <input
                 type="text"
                 required
+                autoComplete="street-address"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
-                placeholder="Flat No., Building, Street Name"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#B87333]"
+                placeholder="Flat No., Building, Street Name, Landmark"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#171717]"
               />
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-[#5C5B57] mb-1">City *</label>
-                <input
-                  type="text"
-                  required
-                  value={form.city}
-                  onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  placeholder="Palghar West"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#B87333]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-[#5C5B57] mb-1">State *</label>
-                <input
-                  type="text"
-                  required
-                  value={form.state}
-                  onChange={(e) => setForm({ ...form, state: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#B87333]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-[#5C5B57] mb-1">Pincode *</label>
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={form.pincode}
-                  onChange={(e) => setForm({ ...form, pincode: e.target.value })}
-                  placeholder="401404"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#B87333]"
-                />
-              </div>
-            </div>
+            <AddressLocationFields
+              value={{ pincode: form.pincode, city: form.city, state: form.state }}
+              onChange={(loc) => setForm((prev) => ({ ...prev, ...loc }))}
+            />
+
+            <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={saveAddress}
+                onChange={(e) => setSaveAddress(e.target.checked)}
+                className="rounded border-neutral-300 accent-[#171717]"
+              />
+              <span className="text-xs font-medium text-neutral-700">
+                Save this address to my account for faster checkout
+              </span>
+            </label>
           </div>
 
           {/* Payment Method */}
           <div className="bg-white rounded-3xl border border-black/10 p-6 sm:p-7 space-y-4">
             <h2 className="text-lg font-extrabold flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-[#B87333]" />
+              <CreditCard className="w-5 h-5 text-[#171717]" />
               Payment Method
             </h2>
 
@@ -586,7 +713,7 @@ export const CheckoutPage: React.FC = () => {
                   key={opt.label}
                   className={`flex items-start gap-3.5 p-4 rounded-2xl border cursor-pointer transition ${
                     paymentMethod === opt.label
-                      ? 'border-[#B87333] bg-[#FAF9F6]'
+                      ? 'border-[#171717] bg-neutral-50'
                       : 'border-black/10 hover:border-black/30'
                   }`}
                 >
@@ -595,12 +722,12 @@ export const CheckoutPage: React.FC = () => {
                     name="payment"
                     checked={paymentMethod === opt.label}
                     onChange={() => setPaymentMethod(opt.label)}
-                    className="mt-1 accent-[#B87333]"
+                    className="mt-1 accent-[#171717]"
                   />
-                  <opt.icon className="w-5 h-5 text-[#B87333] shrink-0 mt-0.5" />
+                  <opt.icon className="w-5 h-5 text-[#171717] shrink-0 mt-0.5" />
                   <div>
                     <div className="text-sm font-bold">{opt.label}</div>
-                    <div className="text-xs text-[#5C5B57]">{opt.sub}</div>
+                    <div className="text-xs text-neutral-600">{opt.sub}</div>
                   </div>
                 </label>
               ))}
@@ -609,7 +736,7 @@ export const CheckoutPage: React.FC = () => {
         </div>
 
         {/* Summary */}
-        <div className="lg:col-span-5 bg-white rounded-3xl border border-black/10 p-6 sm:p-7 space-y-5 h-fit sticky top-24">
+        <div className="lg:col-span-5 bg-white rounded-3xl border border-black/10 p-6 sm:p-7 space-y-5 h-fit lg:sticky lg:top-24">
           <h2 className="text-lg font-extrabold">Order Items ({cart.length})</h2>
           {orderItemsSummary}
           {priceBreakdown}
@@ -623,7 +750,7 @@ export const CheckoutPage: React.FC = () => {
           <button
             type="submit"
             disabled={paying}
-            className="w-full py-4 rounded-xl bg-[#141414] hover:bg-[#B87333] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider transition"
+            className="w-full py-4 rounded-full bg-[#171717] hover:bg-neutral-800 disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider transition"
           >
             {paying
               ? 'Opening Razorpay Checkout...'
@@ -632,8 +759,8 @@ export const CheckoutPage: React.FC = () => {
               : `Pay ${formatINR(total)} via Razorpay`}
           </button>
 
-          <p className="flex items-center justify-center gap-1.5 text-xs text-[#5C5B57]">
-            <ShieldCheck className="w-4 h-4 text-[#B87333]" />
+          <p className="flex items-center justify-center gap-1.5 text-xs text-neutral-600">
+            <ShieldCheck className="w-4 h-4 text-[#171717]" />
             30-Day Hassle-Free Returns · 5–10 Yr Warranty
           </p>
         </div>
