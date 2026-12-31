@@ -106,7 +106,7 @@ export const CheckoutPage: React.FC = () => {
     showToast,
   } = useStore();
   const [placedOrder, setPlacedOrder] = useState<OrderRecord | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState('Razorpay Online (UPI / Card / NetBanking)');
+  const [paymentMethod, setPaymentMethod] = useState('Pay Online (UPI / Card / NetBanking)');
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [couponInput, setCouponInput] = useState('');
@@ -446,7 +446,7 @@ export const CheckoutPage: React.FC = () => {
     try {
       const loaded = await loadRazorpayScript();
       if (!loaded || !window.Razorpay) {
-        throw new Error('Could not load Razorpay Checkout SDK. Check your internet connection.');
+        throw new Error('Could not load secure payment gateway. Check your internet connection.');
       }
 
       const { data: sessionData } = await supabase.auth.getSession();
@@ -472,7 +472,7 @@ export const CheckoutPage: React.FC = () => {
       });
       const createData = await createRes.json();
       if (!createRes.ok || !createData?.orderId || !createData?.keyId) {
-        throw new Error(createData?.error || 'Could not initiate Razorpay order.');
+        throw new Error(createData?.error || 'Could not initiate online payment.');
       }
 
       const rzp = new window.Razorpay({
@@ -550,7 +550,7 @@ export const CheckoutPage: React.FC = () => {
       rzp.open();
     } catch (err) {
       setPaying(false);
-      const msg = err instanceof Error ? err.message : 'Unable to start Razorpay checkout.';
+      const msg = err instanceof Error ? err.message : 'Unable to start online payment.';
       setPayError(msg);
       showToast(msg);
     }
@@ -699,7 +699,7 @@ export const CheckoutPage: React.FC = () => {
             <div className="space-y-2.5">
               {[
                 {
-                  label: 'Razorpay Online (UPI / Card / NetBanking)',
+                  label: 'Pay Online (UPI / Card / NetBanking)',
                   sub: 'GPay, PhonePe, Paytm, Visa/Mastercard/RuPay, NetBanking & Wallets',
                   icon: Smartphone,
                 },
@@ -753,10 +753,10 @@ export const CheckoutPage: React.FC = () => {
             className="w-full py-4 rounded-full bg-[#171717] hover:bg-neutral-800 disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider transition"
           >
             {paying
-              ? 'Opening Razorpay Checkout...'
+              ? 'Opening Secure Payment...'
               : paymentMethod.includes('COD')
               ? `Place COD Order — ${formatINR(total)}`
-              : `Pay ${formatINR(total)} via Razorpay`}
+              : `Pay ${formatINR(total)} Online`}
           </button>
 
           <p className="flex items-center justify-center gap-1.5 text-xs text-neutral-600">
